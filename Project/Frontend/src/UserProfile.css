@@ -1,0 +1,12 @@
+@reference "./index.css";
+
+.box {
+  @apply flex flex-col ml-10 items-center border-3 border-blue-950 pt-10 bg-blue-950/10  border-solid rounded-[5px] w-[400px] h-[450px]  shadow-[5px_5px_5px_#bebebe,-10px_-10px_5px_#dfe4eb];
+}
+.update {
+  @apply w-[120px] h-[40px] mt-[5%] tracking-[0.5px] rounded-[4px] text-[16px] font-['Times_New_Roman',Times,serif] cursor-pointer  bg-[#1e4375] text-[#dfe4eb] font-bold transition-transform duration-200 ease-out hover:-translate-y-[1.5px];
+}
+
+h2 {
+  @apply font-serif font-semibold  mb-[10px] text-2xl text-[#1e4375];
+}
