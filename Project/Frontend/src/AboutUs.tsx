@@ -8,7 +8,7 @@ export default function AboutUs() {
       <section className="sbl-09">
         <Nav />
       </section>
-      <div className=" w-full  font-sans ml-4 mt-4">
+      <div className="  w-full  font-sans ml-4 mt-4">
         <div className="mx-auto max-w-5xl space-y-8">
           <section className=" overflow-hidden rounded-2xl p-8 bg-gradient-to-br from-[#355c9c] via-[#1d355c] to-[#162947] p-8 text-white shadow-md">
             <div className="  max-w-2xl space-y-4">
