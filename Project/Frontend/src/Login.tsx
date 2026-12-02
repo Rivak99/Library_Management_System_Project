@@ -26,7 +26,7 @@ export default function Login() {
   const handleLogin = async () => {
     let hasError = false;
 
-    if (!username.trim()) {
+    if (!username) {
       setUsernameError("Username is required");
       hasError = true;
     } else {
@@ -52,7 +52,7 @@ export default function Login() {
         },
         credentials: "include",
         body: JSON.stringify({
-          username: username.trim(),
+          username: username,
           password,
         }),
       });

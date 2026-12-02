@@ -19,31 +19,30 @@ export default function Signup() {
     setPasswordError(null);
 
     let hasError = false;
-    const trimmedUsername = username.trim();
-    const trimmedEmail = email.trim();
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!trimmedUsername) {
+    if (!username) {
       setUsernameError("Username is required");
       hasError = true;
-    } else if (trimmedUsername.length < 3) {
+    } else if (username.length < 3) {
       setUsernameError("Username must be at least 3 characters");
       hasError = true;
-    } else if (trimmedUsername.length > 20) {
+    } else if (username.length > 20) {
       setUsernameError("Username must be 20 characters max");
       hasError = true;
     }
 
-    if (!trimmedEmail) {
+    if (!email) {
       setEmailError("Email is required");
       hasError = true;
-    } else if (!emailRegex.test(trimmedEmail)) {
+    } else if (!emailRegex.test(email)) {
       setEmailError("Please enter a valid email address");
       hasError = true;
-    } else if (trimmedEmail.length < 10) {
+    } else if (email.length < 10) {
       setEmailError("Email must be at least 10 characters");
       hasError = true;
-    } else if (trimmedEmail.length > 30) {
+    } else if (email.length > 30) {
       setEmailError("Email must be 30 characters max");
       hasError = true;
     }
@@ -70,13 +69,13 @@ export default function Signup() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          username: trimmedUsername,
-          email: trimmedEmail,
+          username: username,
+          email: email,
           password,
         }),
       });
 
-      const rawText = await response.text();
+      const Text = await response.text();
       let data: {
         message?: string;
         error?: string;
@@ -85,7 +84,7 @@ export default function Signup() {
       } = {};
 
       try {
-        data = rawText ? JSON.parse(rawText) : {};
+        data = Text ? JSON.parse(Text) : {};
       } catch {
         throw new Error(
           `Server error (${response.status}): unexpected response format`,
@@ -93,7 +92,7 @@ export default function Signup() {
       }
 
       if (!response.ok) {
-        const rawMessage = (
+        const Msg = (
           data.message ||
           data.error ||
           "Failed to create account"
@@ -102,21 +101,18 @@ export default function Signup() {
         const isDuplicate =
           response.status === 409 ||
           data.code === "ER_DUP_ENTRY" ||
-          rawMessage.includes("duplicate") ||
-          rawMessage.includes("already") ||
-          rawMessage.includes("taken") ||
-          rawMessage.includes("exists");
+          Msg.includes("duplicate") ||
+          Msg.includes("already") ||
+          Msg.includes("taken") ||
+          Msg.includes("exists");
 
-        if (data.field === "email" || rawMessage.includes("email")) {
+        if (data.field === "email" || Msg.includes("email")) {
           setEmailError(
             isDuplicate
               ? "email is taken"
               : data.message || data.error || "Failed to create account",
           );
-        } else if (
-          data.field === "username" ||
-          rawMessage.includes("username")
-        ) {
+        } else if (data.field === "username" || Msg.includes("username")) {
           setUsernameError(
             isDuplicate
               ? "username is taken"

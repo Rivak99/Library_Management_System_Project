@@ -16,7 +16,7 @@ class UserController {
       const { username, email, password }: createAccountDto = req.body;
       const result = await UserService.createAccount(username, email, password);
 
-      if (result === 403 || result === 409) {
+      if (result == 403 || result == 409) {
         res.status(409).json({
           field: "username",
           message: "username is taken",
@@ -24,7 +24,7 @@ class UserController {
         return;
       }
 
-      if (result === 400) {
+      if (result == 400) {
         res.status(400).json({
           message: "Invalid account details",
         });
@@ -38,13 +38,12 @@ class UserController {
         return;
       }
 
-      res.status(result || 500).json({
+      res.status(result).json({
         message: "Failed to create account",
       });
     } catch (err: any) {
-      if (err?.code === "ER_DUP_ENTRY") {
-        const details =
-          `${err?.sqlMessage || ""} ${err?.message || ""}`.toLowerCase();
+      if (err?.code == "ER_DUP_ENTRY") {
+        const details = `${err?.sqlMessage || ""} ${err?.message || ""}.toLowerCase()`;
 
         if (details.includes("email")) {
           res.status(409).json({
@@ -73,7 +72,7 @@ class UserController {
       const { username, password }: loginDto = req.body;
       const result = await UserService.login(username, password);
 
-      if (result === 401) {
+      if (result == 401) {
         res.status(401).json({
           message: "Wrong username or password",
         });
@@ -102,10 +101,7 @@ class UserController {
       });
     }
   };
-  public static logout = async (
-    _req: Request,
-    res: Response,
-  ): Promise<void> => {
+  public static logout = async (req: Request, res: Response): Promise<void> => {
     res.clearCookie("token", {
       httpOnly: true,
       sameSite: "lax",
@@ -122,11 +118,10 @@ class UserController {
   ): Promise<void> => {
     try {
       const { username, email, password, id }: updateProfileDto = req.body;
-      const trimmedUsername = username.trim();
-      const trimmedEmail = email.trim();
+
       const userId = Number((req as any).user?.id ?? id);
 
-      if (!userId || Number.isNaN(userId) || userId <= 0) {
+      if (!userId) {
         res.status(400).json({
           message: "Valid user id is required",
         });
@@ -134,27 +129,27 @@ class UserController {
       }
 
       const result = await UserService.updateProfile(
-        trimmedUsername,
-        trimmedEmail,
+        username,
+        email,
         password,
         userId,
       );
 
-      if (result === 500) {
+      if (result == 500) {
         res.status(500).json({
           message: "Couldn't update user profile",
         });
         return;
       }
 
-      if (result === 403) {
+      if (result == 403) {
         res.status(403).json({
           message: "Username or email taken",
         });
         return;
       }
 
-      if (result === 404) {
+      if (result == 404) {
         res.status(404).json({
           message: "User not found",
         });
@@ -163,8 +158,8 @@ class UserController {
 
       res.status(200).json({
         message: "Profile updated",
-        username: trimmedUsername,
-        email: trimmedEmail,
+        username: username,
+        email: email,
       });
     } catch (error) {
       console.error("Error in updateProfile:", error);
@@ -179,10 +174,10 @@ class UserController {
     res: Response,
   ): Promise<void> => {
     try {
-      const rawId = (req as any).user?.id ?? req.query.id ?? req.params.id;
-      const id = Number(rawId);
+      const Id = (req as any).user?.id ?? req.query.id ?? req.params.id;
+      const id = Number(Id);
 
-      if (!rawId || Number.isNaN(id) || id <= 0) {
+      if (!Id) {
         res.status(401).json({
           message: "Unauthorized",
         });
@@ -191,14 +186,14 @@ class UserController {
 
       const result = await UserService.getUserProfile(id);
 
-      if (result === 404) {
+      if (result == 404) {
         res.status(404).json({
           message: "User not found",
         });
         return;
       }
 
-      if (result === 500) {
+      if (result == 500) {
         res.status(500).json({
           message: "Internal server error",
         });
@@ -224,10 +219,10 @@ class UserController {
     res: Response,
   ): Promise<void> => {
     try {
-      const rawId = req.params.id ?? (req as any).user?.id;
-      const id = Number(rawId);
+      const Id = req.params.id ?? (req as any).user?.id;
+      const id = Number(Id);
 
-      if (!rawId || Number.isNaN(id) || id <= 0) {
+      if (!Id || Number.isNaN(id) || id <= 0) {
         res.status(400).json({
           message: "Valid user id is required",
         });
@@ -236,14 +231,14 @@ class UserController {
 
       const result = await UserService.getUserById(id);
 
-      if (result === 404) {
+      if (result == 404) {
         res.status(404).json({
           message: "User not found",
         });
         return;
       }
 
-      if (result === 500) {
+      if (result == 500) {
         res.status(500).json({
           message: "Internal server error",
         });
@@ -264,6 +259,175 @@ class UserController {
       });
     }
   };
+
+  public static async getAllUsers(req: Request, res: Response): Promise<void> {
+    const result = await UserService.getAllUsers();
+
+    if (result == 404) {
+      res.status(404).json({ message: "No users found" });
+      return;
+    }
+
+    if (result == 500) {
+      res.status(500).json({ message: "Server error" });
+      return;
+    }
+
+    res.status(201).json(result);
+  }
+
+  public static AddUser = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    try {
+      const { username, email, password }: createAccountDto = req.body;
+      const { role, account_status } = req.body;
+      const result = await UserService.addUser(
+        username,
+        email,
+        password,
+        role,
+        account_status,
+      );
+
+      if (result == 400) {
+        res.status(400).json({
+          message: "Invalid account details",
+        });
+        return;
+      }
+
+      if (result >= 200 && result < 300) {
+        res.status(result).json({
+          message: "Account created successfully",
+        });
+        return;
+      }
+
+      res.status(404).json({
+        message: "Failed to create account",
+      });
+    } catch (err: any) {
+      if (err?.code == "ER_DUP_ENTRY") {
+        const details =
+          `${err?.sqlMessage || ""} ${err?.message || ""}`.toLowerCase();
+
+        if (details.includes("email")) {
+          res.status(409).json({
+            field: "email",
+            message: "email is taken",
+          });
+          return;
+        }
+
+        res.status(409).json({
+          field: "username",
+          message: "username is taken",
+        });
+        return;
+      }
+
+      console.error("Error in createAccount:", err);
+      res.status(500).json({
+        message: "Internal server error",
+      });
+    }
+  };
+
+  public static updateUser = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    try {
+      const { username, email, password, id }: updateProfileDto = req.body;
+      const { role, account_status } = req.body;
+
+      const userId = Number(id ?? (req as any).user?.id);
+
+      if (!userId || Number.isNaN(userId) || userId <= 0) {
+        res.status(400).json({
+          message: "Valid user id is required",
+        });
+        return;
+      }
+
+      const result = await UserService.updateUser(
+        userId,
+        username,
+        email,
+        password,
+        role,
+        account_status,
+      );
+
+      if (result == 500) {
+        res.status(500).json({
+          message: "Couldn't update user profile",
+        });
+        return;
+      }
+
+      if (result == 403) {
+        res.status(403).json({
+          message: "Username or email taken",
+        });
+        return;
+      }
+
+      if (result == 404) {
+        res.status(404).json({
+          message: "User not found",
+        });
+        return;
+      }
+
+      res.status(200).json({
+        message: "Profile updated",
+        username: username,
+        email: email,
+      });
+    } catch (error) {
+      console.error("Error", error);
+      res.status(500).json({
+        message: "Couldn't update user profile",
+      });
+    }
+  };
+
+  public static async deleteUserById(
+    req: Request,
+    res: Response,
+  ): Promise<void> {
+    let result: boolean | 500 | undefined;
+    try {
+      const id = Number(req.body?.id);
+      result = await UserService.deleteUserById(id);
+
+      if (result == 500) {
+        res.status(500).json({ message: "Internal Server Error" });
+        return;
+      }
+
+      if (!result) {
+        res.status(404).json({ message: "user not found." });
+        return;
+      }
+
+      res.status(200).json({ message: "user deleted successfully." });
+    } catch (error: any) {
+      const msg = error?.message ?? "";
+      if (msg.includes("Invalid")) {
+        res.status(400).json({ message: msg });
+        return;
+      }
+
+      console.log(error);
+      res.status(500).json({
+        message: "Internal Server Error",
+      });
+    }
+  }
 }
 
 export default UserController;

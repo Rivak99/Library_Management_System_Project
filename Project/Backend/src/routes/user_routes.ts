@@ -21,6 +21,14 @@ router.put(
   UserController.updateProfile,
 );
 router.get("/profile", authMiddleware, UserController.getUserProfile);
+router.get("/users", authMiddleware, UserController.getAllUsers);
+router.post("/users/AddUser", authMiddleware, UserController.AddUser);
+router.put("/users/updateUser", authMiddleware, UserController.updateUser);
+router.delete(
+  "/users/deleteUser",
+  authMiddleware,
+  UserController.deleteUserById,
+);
 router.get(
   "/announcements",
   authMiddleware,

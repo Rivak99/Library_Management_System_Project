@@ -26,9 +26,7 @@ class UserService {
     });
   }
 
-  public static async getUserById(
-    id: number,
-  ): Promise<Omit<UserType, "password"> | 404 | 500> {
+  public static async getUserById(id: number): Promise<UserType | 404 | 500> {
     try {
       const user = await UserModel.getUserById(id);
       if (!user) {
@@ -42,7 +40,7 @@ class UserService {
   }
   public static async getUserProfile(
     id: number,
-  ): Promise<Omit<UserType, "password"> | 404 | 500> {
+  ): Promise<UserType | 404 | 500> {
     try {
       const user = await UserModel.getUserById(id);
       if (!user) {
@@ -81,10 +79,86 @@ class UserService {
       const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
       const updated = await UserModel.updateProfile(
-        username.trim(),
-        email.trim(),
+        username,
+        email,
         hashedPassword,
         id,
+      );
+
+      if (!updated) {
+        return 404;
+      }
+
+      return 201;
+    } catch (error: any) {
+      if (error?.code === "ER_DUP_ENTRY") {
+        return 403;
+      }
+
+      console.error("Error ", error);
+      return 500;
+    }
+  }
+  public static async getAllUsers(): Promise<UserType[] | 404 | 500> {
+    try {
+      const users = await UserModel.getAllusers();
+      if (!users || users.length == 0) {
+        return 404;
+      }
+      return users;
+    } catch (error) {
+      console.error("Error : ", error);
+      return 500;
+    }
+  }
+  public static async addUser(
+    username: string,
+    email: string,
+    password: string,
+    role: number,
+    account_status: string,
+  ): Promise<number> {
+    const hashed_password = await BcryptUtils.hashPassword(password);
+    if (!username) {
+      throw new Error("Username is required.");
+    }
+
+    if (!password) {
+      throw new Error("Password is required.");
+    }
+    if (!email) {
+      throw new Error("Email is required.");
+    }
+
+    const created = await UserModel.AddUser(
+      username,
+      email,
+      hashed_password,
+      role,
+      account_status,
+    );
+    return created ? 201 : 500;
+  }
+
+  public static async updateUser(
+    id: number,
+    username: string,
+    email: string,
+    password: string,
+    role: number,
+    account_status: string,
+  ): Promise<number> {
+    try {
+      const SALT_ROUNDS = Number(process.env.SALT_ROUNDS) || 10;
+      const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+
+      const updated = await UserModel.updateUser(
+        id,
+        username,
+        email,
+        hashedPassword,
+        role,
+        account_status,
       );
 
       if (!updated) {
@@ -97,9 +171,26 @@ class UserService {
         return 403;
       }
 
-      console.error("Error in UserService.updateProfile:", error);
+      console.error("Error", error);
+      return 500;
+    }
+  }
+
+  public static async deleteUserById(id: number): Promise<boolean | 500> {
+    try {
+      if (!id) {
+        throw new Error("Invalid user id");
+      }
+
+      return await UserModel.deleteUserById(id);
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("Invalid")) {
+        throw error;
+      }
+      console.error("Error :", error);
       return 500;
     }
   }
 }
+
 export default UserService;

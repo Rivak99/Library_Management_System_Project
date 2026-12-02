@@ -11,14 +11,12 @@ class UserModel {
     );
     return rows[0] as UserType;
   }
-  public static async getUserById(
-    id: number,
-  ): Promise<Omit<UserType, "password"> | undefined> {
+  public static async getUserById(id: number): Promise<UserType | undefined> {
     const [rows] = await pool.query<RowDataPacket[]>(
       "SELECT id, username, email, role, account_status FROM users WHERE id = ? LIMIT 1",
       [id],
     );
-    return rows[0] as Omit<UserType, "password"> | undefined;
+    return rows[0] as UserType | undefined;
   }
 
   public static async createAccount(
@@ -41,6 +39,50 @@ class UserModel {
     const [result] = await pool.query<ResultSetHeader>(
       "UPDATE users SET username = ?, email = ?, password = ? WHERE id = ?",
       [username, email, hashedPassword, id],
+    );
+
+    return result.affectedRows > 0;
+  }
+
+  public static async getAllusers(): Promise<UserType[] | undefined> {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      "SELECT * FROM users ORDER BY created_at DESC",
+    );
+    return rows as UserType[];
+  }
+
+  public static async AddUser(
+    username: string,
+    email: string,
+    password: string,
+    role: number,
+    account_status: string,
+  ): Promise<boolean> {
+    const [result] = await pool.query<ResultSetHeader>(
+      "INSERT INTO users (username, email, password, role, account_status) VALUES (?, ?, ?, ?, ?)",
+      [username, email, password, role, account_status],
+    );
+    return result.affectedRows > 0;
+  }
+
+  public static async updateUser(
+    id: number,
+    username: string,
+    email: string,
+    password: string,
+    role: number,
+    account_status: string,
+  ): Promise<boolean> {
+    const [result] = await pool.query<ResultSetHeader>(
+      "UPDATE users SET username = ?, email = ?, password = ?, role = ?, account_status = ? WHERE id = ?",
+      [username, email, password, role, account_status, id],
+    );
+    return result.affectedRows > 0;
+  }
+  public static async deleteUserById(id: number): Promise<boolean> {
+    const [result] = await pool.execute<ResultSetHeader>(
+      "DELETE FROM users WHERE id = ?",
+      [id],
     );
 
     return result.affectedRows > 0;

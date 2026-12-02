@@ -9,17 +9,17 @@ class AnnouncementController {
   ): Promise<void> {
     const result = await AnnouncementService.getAllAnnouncements();
 
-    if (result === 404) {
+    if (result == 404) {
       res.status(404).json({ message: "No announcements found" });
       return;
     }
 
-    if (result === 500) {
+    if (result == 500) {
       res.status(500).json({ message: "Server error" });
       return;
     }
 
-    res.status(200).json(result);
+    res.status(201).json(result);
   }
 
   public static async getAnnoucementsByType(
@@ -35,12 +35,12 @@ class AnnouncementController {
 
     const result = await AnnouncementService.getAnnoucementsByType(type);
 
-    if (result === 404) {
+    if (result == 404) {
       res.status(404).json({ message: "No announcements found" });
       return;
     }
 
-    if (result === 500) {
+    if (result == 500) {
       res.status(500).json({ message: "Server error" });
       return;
     }
@@ -56,7 +56,7 @@ class AnnouncementController {
       const { type, content } = req.body;
       const result = await AnnouncementService.addAnnouncement(type, content);
 
-      if (result === 400) {
+      if (result == 400) {
         res.status(400).json({
           message: "Invalid announcement details",
         });
@@ -107,7 +107,7 @@ class AnnouncementController {
         content,
       );
 
-      if (updated === 500) {
+      if (updated == 500) {
         res.status(500).json({ message: "Internal Server Error" });
         return;
       }
@@ -117,7 +117,7 @@ class AnnouncementController {
         return;
       }
 
-      res.status(200).json({ message: "Announcement updated successfully." });
+      res.status(201).json({ message: "Announcement updated successfully." });
     } catch (error: any) {
       const msg = error?.message ?? "";
       if (msg.includes("required") || msg.includes("Invalid")) {
@@ -138,10 +138,10 @@ class AnnouncementController {
     let result: boolean | 500 | undefined;
     try {
       const id = Number(req.body?.id);
-      console.log(id);
+
       result = await AnnouncementService.deleteAnnouncementById(id);
 
-      if (result === 500) {
+      if (result == 500) {
         res.status(500).json({ message: "Internal Server Error" });
         return;
       }
@@ -151,7 +151,7 @@ class AnnouncementController {
         return;
       }
 
-      res.status(200).json({ message: "Announcement deleted successfully." });
+      res.status(201).json({ message: "Announcement deleted successfully." });
     } catch (error: any) {
       const msg = error?.message ?? "";
       if (msg.includes("Invalid")) {
@@ -160,7 +160,7 @@ class AnnouncementController {
       }
 
       console.log(error);
-      res.status(result === 500 ? 500 : 500).json({
+      res.status(500).json({
         message: "Internal Server Error",
       });
     }
