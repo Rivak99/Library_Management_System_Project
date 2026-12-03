@@ -9,4 +9,15 @@ type bookType = {
   available_copies: number;
   created_at: Date;
 };
-export type { bookType };
+
+type genreType = {
+  id: number;
+  type: string;
+};
+type loansType = bookType & {
+  user_id: number;
+  return_date: Date;
+  request_date: Date;
+  borrow_date: Date;
+};
+export type { genreType, bookType, loansType };

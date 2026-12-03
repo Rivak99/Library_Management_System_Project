@@ -1,13 +1,13 @@
 import { Router } from "express";
 import UserController from "../controllers/user_controller.js";
+import authMiddleware from "../middlewares/Auth_middleware.js";
 import AnnouncementController from "../controllers/announcement_controller.js";
+import BookController from "../controllers/Book_controller.js";
 import {
   createAccountMiddleware,
   loginMiddleware,
 } from "../middlewares/login_and_create_account_middlewares.js";
-import updateProfileMiddleware, {
-  authMiddleware,
-} from "../middlewares/update_profile_middleware.js";
+import updateProfileMiddleware from "../middlewares/update_profile_middleware.js";
 
 const router = Router();
 
@@ -23,7 +23,12 @@ router.put(
 router.get("/profile", authMiddleware, UserController.getUserProfile);
 router.get("/users", authMiddleware, UserController.getAllUsers);
 router.post("/users/AddUser", authMiddleware, UserController.AddUser);
-router.put("/users/updateUser", authMiddleware, UserController.updateUser);
+router.put(
+  "/users/updateUser",
+  authMiddleware,
+  updateProfileMiddleware,
+  UserController.updateUser,
+);
 router.delete(
   "/users/deleteUser",
   authMiddleware,
@@ -54,4 +59,6 @@ router.delete(
   authMiddleware,
   AnnouncementController.deleteAnnouncementById,
 );
+router.get("/Books", authMiddleware, BookController.getBooks);
+router.get("/Genres", authMiddleware, BookController.getGenres);
 export default router;

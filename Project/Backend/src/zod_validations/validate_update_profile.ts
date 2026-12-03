@@ -10,6 +10,8 @@ const updateProfileValidator = z.strictObject({
   email: emailValidator,
   password: passwordValidator,
   id: z.number().nullable().optional(),
+  role: z.number().optional(),
+  account_status: z.enum(["active", "suspended"]).optional(),
 });
 
 type updateProfileDto = z.infer<typeof updateProfileValidator>;

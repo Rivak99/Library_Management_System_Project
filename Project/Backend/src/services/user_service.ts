@@ -176,7 +176,7 @@ class UserService {
     }
   }
 
-  public static async deleteUserById(id: number): Promise<boolean | 500> {
+  public static async deleteUserById(id: number): Promise<500 | boolean> {
     try {
       if (!id) {
         throw new Error("Invalid user id");

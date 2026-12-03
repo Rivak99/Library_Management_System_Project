@@ -7,15 +7,12 @@ class AnnouncementService {
   ): Promise<announcementType[] | number> {
     try {
       const announcements = await AnnouncementModel.getAnnoucementsByType(type);
-      if (!announcements || announcements.length === 0) {
+      if (!announcements) {
         return 404;
       }
       return announcements;
     } catch (error) {
-      console.error(
-        "Error in AnnouncementService.getAnnoucementsByType:",
-        error,
-      );
+      console.error("Error ", error);
       return 500;
     }
   }
@@ -25,7 +22,7 @@ class AnnouncementService {
   > {
     try {
       const announcements = await AnnouncementModel.getAllAnnouncements();
-      if (!announcements || announcements.length === 0) {
+      if (!announcements) {
         return 404;
       }
       return announcements;
@@ -38,18 +35,15 @@ class AnnouncementService {
     type: string,
     content: string,
   ): Promise<number> {
-    if (!type || !type.trim()) {
+    if (!type) {
       throw new Error("Announcement type is required.");
     }
 
-    if (!content || !content.trim()) {
+    if (!content) {
       throw new Error("Announcement content is required.");
     }
 
-    const created = await AnnouncementModel.AddAnnouncement(
-      type.trim(),
-      content.trim(),
-    );
+    const created = await AnnouncementModel.AddAnnouncement(type, content);
     return created ? 201 : 500;
   }
 
@@ -63,11 +57,11 @@ class AnnouncementService {
         throw new Error("Invalid announcement id.");
       }
 
-      if (!type || !type.trim()) {
+      if (!type) {
         throw new Error("Announcement type is required.");
       }
 
-      if (!content || !content.trim()) {
+      if (!content) {
         throw new Error("Announcement content is required.");
       }
 
