@@ -29,19 +29,23 @@ class BookController {
     res.status(201).json(result);
   }
 
-  public static async getMyBorrowedBooks(req: Request, res: Response) {
+  public static async getMyBorrowedBooks(
+    req: Request,
+    res: Response,
+  ): Promise<void> {
     try {
       const userId = Number((req as any).user?.id);
 
       if (!userId) {
-        return res.status(401).json({ message: "Unauthorized" });
+        res.status(401).json({ message: "Unauthorized" });
+        return;
       }
 
       const books = await BookService.getBorrowedBooksByUserId(userId);
-      return res.status(200).json(books);
+      res.status(200).json(books);
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ message: "Server error" });
+      res.status(500).json({ message: "Server error" });
     }
   }
 }
