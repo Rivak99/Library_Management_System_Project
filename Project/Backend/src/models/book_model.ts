@@ -9,7 +9,9 @@ class BookModel {
   }
 
   public static async getBooks(): Promise<bookType[]> {
-    const [rows] = await pool.query<RowDataPacket[]>("SELECT * FROM books");
+    const [rows] = await pool.query<RowDataPacket[]>(
+      "SELECT * FROM books WHERE available_copies > 0",
+    );
     return rows as bookType[];
   }
 
@@ -29,12 +31,14 @@ class BookModel {
       b.title,
       b.author,
       b.genre,
-      b.cover
+      b.cover,
+      b.reading_days
     FROM loans l
     INNER JOIN books b ON l.book_id = b.id
     WHERE l.user_id = ?
-      AND l.status = 'borrowed'
-    ORDER BY l.borrow_date DESC, l.id DESC
+      AND l.status = 'approved'
+     
+    ORDER BY l.request_date DESC, l.id DESC
     `,
       [userId],
     );

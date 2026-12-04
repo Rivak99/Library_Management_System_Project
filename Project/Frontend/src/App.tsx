@@ -10,6 +10,7 @@ import Forbidden from "./Forbidden";
 import AboutUs from "./AboutUs";
 import UsersAnnouncements from "./UsersAnnouncements";
 import AdminAnnouncements from "./AdminAnnouncements";
+import BorrowedBooks from "./BorrowedBooks";
 import {
   BrowserRouter as Router,
   Routes,
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/AboutUs" element={<AboutUs />} />
           <Route path="/UsersAnnouncements" element={<UsersAnnouncements />} />
           <Route path="/AdminAnnouncements" element={<AdminAnnouncements />} />
+          <Route path="/BorrowedBooks" element={<BorrowedBooks />} />
         </Routes>
       </Router>
     </AuthProvider>

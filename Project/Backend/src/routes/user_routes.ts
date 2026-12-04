@@ -61,5 +61,5 @@ router.delete(
 );
 router.get("/Books", authMiddleware, BookController.getBooks);
 router.get("/Genres", authMiddleware, BookController.getGenres);
-router.get("/Userloans", authMiddleware, BookController.getMyBorrowedBooks);
+router.get("/BorrowedBooks", authMiddleware, BookController.getMyBorrowedBooks);
 export default router;

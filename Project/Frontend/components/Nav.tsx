@@ -43,7 +43,7 @@ export default function Nav() {
               <i className="fa fa-dashboard"></i>
               <span className="sbl-09__txt">Dashboard</span>
             </Link>
-            <Link to="/Borrowed_books">
+            <Link to="/BorrowedBooks">
               <i className="fa fa-book"></i>
               <span className="sbl-09__txt">Borrowed books</span>
             </Link>
@@ -64,7 +64,7 @@ export default function Nav() {
               <i className="fa fa-dashboard"></i>
               <span className="sbl-09__txt">Dashboard</span>
             </Link>
-            <Link to="/Borrowed_books">
+            <Link to="/BorrowedBooks">
               <i className="fa fa-book"></i>
               <span className="sbl-09__txt">Borrowed books</span>
             </Link>

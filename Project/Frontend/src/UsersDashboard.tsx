@@ -10,7 +10,6 @@ export interface BookItem {
   isbn: string;
   genre: string;
   cover: string | null;
-  total_copies: number;
   available_copies: number;
 }
 
@@ -23,10 +22,6 @@ function resolveCoverUrl(cover?: string | null): string | undefined {
   if (!cover || !cover.trim()) return undefined;
   const trimmed = cover.trim().replace(/\\/g, "/");
 
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    return trimmed;
-  }
-
   const normalizedPath = trimmed.replace(/^\/+/, "");
   if (normalizedPath.startsWith("uploads/")) {
     return `${API_BASE}/${normalizedPath}`;
@@ -35,25 +30,11 @@ function resolveCoverUrl(cover?: string | null): string | undefined {
   return `${API_BASE}/uploads/booksCover/${normalizedPath}`;
 }
 
-async function parseJsonSafe<T>(response: Response): Promise<T | null> {
-  const rawText = await response.text();
-  if (!rawText.trim()) {
-    return null;
-  }
-  try {
-    return JSON.parse(rawText) as T;
-  } catch {
-    console.error("Invalid JSON from server:", response.status, rawText);
-    throw new Error(`Invalid JSON (status ${response.status})`);
-  }
-}
-
 export default function UsersDashboard() {
   const [books, setBooks] = useState<BookItem[]>([]);
   const [genres, setGenres] = useState<GenreItem[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [selectedGenre, setSelectedGenre] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
 
   async function loadGenres(): Promise<void> {
@@ -61,7 +42,7 @@ export default function UsersDashboard() {
       const response = await fetch(`${API_BASE}/api/auth/Genres`, {
         credentials: "include",
       });
-      const data = await parseJsonSafe<GenreItem[]>(response);
+      const data = (await response.json()) as GenreItem[];
       if (!response.ok || !Array.isArray(data)) {
         console.warn("Genres response issue:", response.status, data);
         return;
@@ -73,26 +54,20 @@ export default function UsersDashboard() {
   }
 
   async function loadBooks(): Promise<void> {
-    setLoading(true);
     setErrorMsg("");
 
     try {
       const response = await fetch(`${API_BASE}/api/auth/Books`, {
         credentials: "include",
       });
-      const data = await parseJsonSafe<BookItem[]>(response);
+      const data = (await response.json()) as BookItem[] | { message?: string };
 
       if (response.status === 404) {
         setBooks([]);
-        setErrorMsg("No books found in the catalog.");
-        return;
-      }
-
-      if (!response.ok) {
         setErrorMsg(
-          data && typeof data === "object" && "message" in data
-            ? String((data as { message?: string }).message)
-            : `Failed to load books (status ${response.status}).`,
+          !Array.isArray(data) && data?.message
+            ? data.message
+            : "No books found in the catalog.",
         );
         return;
       }
@@ -101,14 +76,12 @@ export default function UsersDashboard() {
     } catch (err) {
       console.error("Error loading books:", err);
       setErrorMsg("Unable to load books right now. Please try again.");
-    } finally {
-      setLoading(false);
     }
   }
 
   useEffect(() => {
-    void loadGenres();
-    void loadBooks();
+    loadGenres();
+    loadBooks();
   }, []);
 
   async function handleRequestBook(book: BookItem): Promise<void> {
@@ -117,10 +90,12 @@ export default function UsersDashboard() {
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
   const filteredBooks = books.filter((book) => {
+    const title = String(book.title ?? "").toLowerCase();
+    const author = String(book.author ?? "").toLowerCase();
     const matchesSearch =
       !normalizedSearch ||
-      book.title.toLowerCase().includes(normalizedSearch) ||
-      book.author.toLowerCase().includes(normalizedSearch);
+      title.includes(normalizedSearch) ||
+      author.includes(normalizedSearch);
 
     const matchesGenre = !selectedGenre || book.genre === selectedGenre;
 
@@ -153,18 +128,6 @@ export default function UsersDashboard() {
           className="mb-7 flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-sm backdrop-blur-xs md:flex-row md:items-center md:justify-between"
         >
           <div className="relative flex-1">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-            >
-              <path
-                fillRule="evenodd"
-                d="M9 3.5a5.5 5.5 0 1 0 3.473 9.766l3.68 3.68a.75.75 0 1 0 1.06-1.06l-3.68-3.68A5.5 5.5 0 0 0 9 3.5ZM5 9a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z"
-                clipRule="evenodd"
-              />
-            </svg>
             <input
               type="text"
               value={searchTerm}
@@ -173,16 +136,6 @@ export default function UsersDashboard() {
               aria-label="Search by title or author"
               className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pr-9 pl-10 text-sm text-slate-900 placeholder-slate-400 transition duration-150 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10"
             />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm("")}
-                aria-label="Clear search"
-                className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-xs font-semibold text-slate-400 transition hover:bg-slate-200 hover:text-slate-700"
-              >
-                ×
-              </button>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -202,19 +155,13 @@ export default function UsersDashboard() {
           </div>
         </section>
 
-        {loading && (
-          <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center">
-            <p className="text-sm text-slate-500">Loading catalog...</p>
-          </div>
-        )}
-
-        {!loading && errorMsg && (
+        {errorMsg && (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center">
             <p className="text-sm text-slate-500">{errorMsg}</p>
           </div>
         )}
 
-        {!loading && !errorMsg && filteredBooks.length === 0 && (
+        {!errorMsg && filteredBooks.length === 0 && (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center">
             <p className="text-sm text-slate-500">
               No books match your current search or genre filter.
@@ -222,11 +169,10 @@ export default function UsersDashboard() {
           </div>
         )}
 
-        {!loading && !errorMsg && filteredBooks.length > 0 && (
+        {!errorMsg && filteredBooks.length > 0 && (
           <section aria-label="Books list" className="flex flex-col gap-4">
             {filteredBooks.map((book) => {
               const coverSrc = resolveCoverUrl(book.cover);
-              const isAvailable = book.available_copies > 0;
 
               return (
                 <article
@@ -254,11 +200,9 @@ export default function UsersDashboard() {
                           {book.genre}
                         </span>
                         <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            isAvailable
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-red-50 text-red-700"
-                          }`}
+                          className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold 
+                          
+                            bg-emerald-50 text-emerald-700"
                         >
                           Available quantity: {book.available_copies}
                         </span>
@@ -283,7 +227,6 @@ export default function UsersDashboard() {
                     <button
                       type="button"
                       onClick={() => void handleRequestBook(book)}
-                      disabled={!isAvailable}
                       className="w-full cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto"
                     >
                       Request Book
