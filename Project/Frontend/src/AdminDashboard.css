@@ -1,5 +1,0 @@
-@reference "./index.css";
-
-.sbl-09__main {
-  @apply h-full overflow-y-auto bg-white p-6;
-}

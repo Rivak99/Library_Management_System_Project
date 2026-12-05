@@ -46,8 +46,8 @@ export default function AdminAnnouncements() {
       try {
         const endpoint =
           selectedType === "all"
-            ? "http://localhost:4000/api/auth/announcements"
-            : "http://localhost:4000/api/auth/announcements/by-type";
+            ? "http://localhost:4000/api/auth/announcements/announcements"
+            : "http://localhost:4000/api/auth/announcements/announcements/by-type";
 
         const options: RequestInit =
           selectedType === "all"
@@ -99,7 +99,7 @@ export default function AdminAnnouncements() {
 
     try {
       const response = await fetch(
-        "http://localhost:4000/api/auth/AddAnnouncement",
+        "http://localhost:4000/api/auth/announcements/AddAnnouncement",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -128,7 +128,7 @@ export default function AdminAnnouncements() {
 
     try {
       const response = await fetch(
-        "http://localhost:4000/api/auth/UpdateAnnouncement",
+        "http://localhost:4000/api/auth/announcements/UpdateAnnouncement",
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -158,7 +158,7 @@ export default function AdminAnnouncements() {
 
     try {
       const response = await fetch(
-        "http://localhost:4000/api/auth/DeleteAnnouncement",
+        "http://localhost:4000/api/auth/announcements/DeleteAnnouncement",
         {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },

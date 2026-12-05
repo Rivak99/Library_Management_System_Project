@@ -39,7 +39,7 @@ export default function UsersDashboard() {
 
   async function loadGenres(): Promise<void> {
     try {
-      const response = await fetch(`${API_BASE}/api/auth/Genres`, {
+      const response = await fetch(`${API_BASE}/api/auth/books/Genres`, {
         credentials: "include",
       });
       const data = (await response.json()) as GenreItem[];
@@ -57,7 +57,7 @@ export default function UsersDashboard() {
     setErrorMsg("");
 
     try {
-      const response = await fetch(`${API_BASE}/api/auth/Books`, {
+      const response = await fetch(`${API_BASE}/api/auth/books/Books`, {
         credentials: "include",
       });
       const data = (await response.json()) as BookItem[] | { message?: string };
@@ -204,7 +204,10 @@ export default function UsersDashboard() {
                           
                             bg-emerald-50 text-emerald-700"
                         >
-                          Available quantity: {book.available_copies}
+                          Available quantity :{" "}
+                          {book.available_copies > 0
+                            ? book.available_copies
+                            : "Out of stock"}
                         </span>
                       </div>
 

@@ -83,7 +83,7 @@ export default function Borrowed_books() {
     setErrorMsg("");
 
     try {
-      const response = await fetch(`${API_BASE}/api/auth/BorrowedBooks`, {
+      const response = await fetch(`${API_BASE}/api/auth/books/BorrowedBooks`, {
         credentials: "include",
       });
       const data = (await response.json()) as

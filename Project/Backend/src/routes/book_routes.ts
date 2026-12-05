@@ -10,4 +10,7 @@ const router = Router();
 router.get("/Books", authMiddleware, BookController.getBooks);
 router.get("/Genres", authMiddleware, GenreController.getGenres);
 router.get("/BorrowedBooks", authMiddleware, BookController.getMyBorrowedBooks);
+router.post("/AddGenre", authMiddleware, GenreController.addGenre);
+router.put("/UpdateGenre", authMiddleware, GenreController.updateGenre);
+router.delete("/DeleteGenre", authMiddleware, GenreController.deleteGenre);
 export default router;

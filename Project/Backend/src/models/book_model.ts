@@ -1,12 +1,10 @@
 import pool from "../database/database.config.js";
 import type { RowDataPacket, ResultSetHeader } from "mysql2";
-import type { genreType, bookType, loansType } from "../types/book_types.js";
+import type { bookType, loansType } from "../types/book_types.js";
 
 class BookModel {
   public static async getBooks(): Promise<bookType[]> {
-    const [rows] = await pool.query<RowDataPacket[]>(
-      "SELECT * FROM books WHERE available_copies > 0",
-    );
+    const [rows] = await pool.query<RowDataPacket[]>("SELECT * FROM books ");
     return rows as bookType[];
   }
 

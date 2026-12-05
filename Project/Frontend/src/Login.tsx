@@ -2,7 +2,8 @@ import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "./Context";
 import "./Login.css";
-import AuthLayout from "../components/Credentials";
+import Credentials from "../components/Credentials";
+import AuthInput from "../components/AuthInput";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -90,22 +91,38 @@ export default function Login() {
   };
 
   return (
-    <AuthLayout
+    <Credentials
       title="Welcome to Riva's Library"
       subHeader="Hope you enjoy your time !"
       footerText="Don't have an account?"
       footerLinkText="Register"
       footerLinkTo="/signup"
-      username={username}
-      password={password}
-      onUsernameChange={handleUsernameChange}
-      onPasswordChange={handlePasswordChange}
-      usernameError={usernameError}
-      passwordError={passwordError}
     >
-      <button type="button" className="button-Login " onClick={handleLogin}>
+      <AuthInput
+        id="username"
+        name="username"
+        type="text"
+        placeholder="Username"
+        iconClass="fa fa-user"
+        value={username}
+        onChange={handleUsernameChange}
+        error={usernameError}
+      />
+
+      <AuthInput
+        id="password"
+        name="password"
+        type="password"
+        placeholder="Password"
+        iconClass="fa fa-lock"
+        value={password}
+        onChange={handlePasswordChange}
+        error={passwordError}
+      />
+
+      <button type="button" className="button-Login" onClick={handleLogin}>
         Login
       </button>
-    </AuthLayout>
+    </Credentials>
   );
 }

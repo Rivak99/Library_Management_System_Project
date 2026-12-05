@@ -4,6 +4,8 @@ import cors from "cors";
 import path from "node:path";
 
 import userRoutes from "./routes/user_routes.js";
+import bookRoutes from "./routes/book_routes.js";
+import announcementsRoutes from "./routes/announcements_routes.js";
 import cookieParser from "cookie-parser";
 dotenv.config();
 const app = express();
@@ -23,6 +25,8 @@ app.use(cookieParser());
 app.use(express.json());
 
 app.use("/api/auth", userRoutes);
+app.use("/api/auth/announcements", announcementsRoutes);
+app.use("/api/auth/books", bookRoutes);
 app.use("/uploads", express.static(path.resolve("uploads")));
 app.listen(PORT, () => {
   console.log(`Server is listening on port ${PORT})`);

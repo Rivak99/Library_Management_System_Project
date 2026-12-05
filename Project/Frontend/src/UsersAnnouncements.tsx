@@ -36,8 +36,8 @@ export default function UsersAnnoucements() {
       try {
         const endpoint =
           selectedType === "all"
-            ? "http://localhost:4000/api/auth/announcements"
-            : "http://localhost:4000/api/auth/announcements/by-type";
+            ? "http://localhost:4000/api/auth/announcements/announcements"
+            : "http://localhost:4000/api/auth/announcements/announcements/by-type";
 
         const options: RequestInit =
           selectedType === "all"

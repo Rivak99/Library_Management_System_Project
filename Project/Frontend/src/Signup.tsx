@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./Signup.css";
 import Credentials from "../components/Credentials";
+import AuthInput from "../components/AuthInput";
 
 export default function Signup() {
   const [username, setUsername] = useState("");
@@ -144,42 +145,50 @@ export default function Signup() {
       footerText="Already have an account?"
       footerLinkText="Login"
       footerLinkTo="/login"
-      username={username}
-      onUsernameChange={(val) => {
-        setUsername(val);
-        if (user_Error) setUsernameError(null);
-      }}
-      password={password}
-      onPasswordChange={(val) => {
-        setPassword(val);
-        if (pass_Error) setPasswordError(null);
-      }}
-      usernameError={user_Error}
-      passwordError={pass_Error}
     >
-      <div className="w-full">
-        <div className="input-container ml-auto mr-auto">
-          <i className="fa fa-envelope icon" aria-hidden="true"></i>
-          <input
-            className="input-field "
-            type="email"
-            placeholder="Email"
-            name="email"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (email_Error) setEmailError(null);
-            }}
-          />
-        </div>
-      </div>
+      <AuthInput
+        id="username"
+        name="username"
+        type="text"
+        placeholder="Username"
+        iconClass="fa fa-user"
+        value={username}
+        onChange={(val) => {
+          setUsername(val);
+          if (user_Error) setUsernameError(null);
+        }}
+        error={user_Error}
+      />
 
-      {email_Error && (
-        <p className="text-blue-900 self-start ml-[40px] text-base ">
-          {email_Error}
-        </p>
-      )}
-      {success && <p className="text-blue-900  text-base ">{success}</p>}
+      <AuthInput
+        id="email"
+        name="email"
+        type="email"
+        placeholder="Email"
+        iconClass="fa fa-envelope"
+        value={email}
+        onChange={(val) => {
+          setEmail(val);
+          if (email_Error) setEmailError(null);
+        }}
+        error={email_Error}
+      />
+
+      <AuthInput
+        id="password"
+        name="password"
+        type="password"
+        placeholder="Password"
+        iconClass="fa fa-lock"
+        value={password}
+        onChange={(val) => {
+          setPassword(val);
+          if (pass_Error) setPasswordError(null);
+        }}
+        error={pass_Error}
+      />
+
+      {success && <p className="text-base text-blue-900">{success}</p>}
 
       <button type="button" onClick={handleSignup} className="btn-Signup mt-2">
         Create Account
