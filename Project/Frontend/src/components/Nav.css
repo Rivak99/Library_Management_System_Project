@@ -1,9 +1,12 @@
-@reference "../src/index.css";
+@reference "../index.css";
+
 .sbl-09 {
   @apply grid grid-cols-[280px_1fr] min-h-dvh box-border font-sans bg-white text-[#f1eeee]/87 transition-[grid-template-columns] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)];
 }
 
-.sbl-09:has(#sbl09-c:checked) {
+.sbl-09:has(#sbl09-c:checked),
+.sbl-09:has(#sbl09-c:checked) .sbl-09__nav a:focus,
+.sbl-09:has(#sbl09-c:checked) .sbl-09__nav a:active {
   @apply grid-cols-[68px_1fr];
 }
 
@@ -14,6 +17,7 @@
 .sbl-09__rail {
   @apply sticky top-0 flex flex-col gap-[2px] bg-[#2c4b7c] py-4 px-[10px] h-dvh self-start box-border overflow-y-auto overflow-x-hidden;
 }
+
 .sbl-09__nav {
   @apply flex flex-col flex-1 gap-[10px];
 }
@@ -27,7 +31,7 @@
 }
 
 .sbl-09__nav a {
-  @apply grid grid-cols-[20px_1fr]  items-center p-1 gap-[16px]  min-h-[40px] w-[240px]  rounded-[6px] font-medium text-[14px] leading-none text-[#f1eeee]/87 no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out;
+  @apply grid grid-cols-[20px_1fr] items-center p-1 gap-[16px] min-h-[40px] w-auto rounded-[6px] font-medium text-[14px] leading-none text-[#f1eeee]/87 no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out;
 }
 
 .sbl-09__txt,
@@ -37,7 +41,7 @@
 
 .sbl-09:has(#sbl09-c:checked) .sbl-09__txt,
 .sbl-09:has(#sbl09-c:checked) .sbl-09__word {
-  @apply opacity-0 transition-opacity  duration-180 ease-in-out delay-0;
+  @apply opacity-0 w-0 overflow-hidden transition-opacity duration-180 ease-in-out delay-0;
 }
 
 .sbl-09:has(#sbl09-c:checked) .sbl-09__fold svg {
@@ -56,6 +60,7 @@
 .sbl-09:has(#sbl09-c:focus-visible) .sbl-09__fold {
   @apply outline outline-2 outline-[rgba(18,0,121,0.863)] outline-offset-2;
 }
+
 i {
   @apply text-[22px];
 }

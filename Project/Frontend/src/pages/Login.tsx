@@ -1,7 +1,7 @@
 import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { AuthContext } from "./Context";
-import "./Login.css";
+import { AuthContext } from "../Context";
+import "../Login.css";
 import Credentials from "../components/Credentials";
 import AuthInput from "../components/AuthInput";
 

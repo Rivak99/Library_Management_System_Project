@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import "./index.css";
+import "../index.css";
 import Nav from "../components/Nav";
 
 const API_BASE = "http://localhost:4000/api/auth";

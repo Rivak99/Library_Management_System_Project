@@ -1,17 +1,17 @@
 import "./App.css";
 import { AuthProvider } from "./Context";
-import Login from "./Login";
-import Signup from "./Signup";
-import AdminDashboard from "./AdminDashboard";
-import UsersDashboard from "./UsersDashboard";
-import UserProfile from "./UserProfile";
-import ManageUsers from "./ManageUsers";
-import Forbidden from "./Forbidden";
-import AboutUs from "./AboutUs";
-import UsersAnnouncements from "./UsersAnnouncements";
-import AdminAnnouncements from "./AdminAnnouncements";
-import BorrowedBooks from "./BorrowedBooks";
-import BooksRequests from "./BooksRequests";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import AdminDashboard from "./pages/AdminDashboard";
+import UsersDashboard from "./pages/UsersDashboard";
+import UserProfile from "./pages/UserProfile";
+import ManageUsers from "./pages/ManageUsers";
+import Forbidden from "./pages/Forbidden";
+import AboutUs from "./pages/AboutUs";
+import UsersAnnouncements from "./pages/UsersAnnouncements";
+import AdminAnnouncements from "./pages/AdminAnnouncements";
+import BorrowedBooks from "./pages/BorrowedBooks";
+import BooksRequests from "./pages/BooksRequests";
 import {
   BrowserRouter as Router,
   Routes,

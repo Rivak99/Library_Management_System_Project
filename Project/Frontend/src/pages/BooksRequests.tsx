@@ -18,7 +18,7 @@ export interface BookRequestItem {
   borrow_date?: string | null;
   due_date?: string | null;
   return_date?: string | null;
-  status: "pending" | "approved" | "returned" | "overdue" | string;
+  status: "not borrowed yet" | "pending" | "approved" | "returned" | "overdue";
 }
 
 function resolveCoverUrl(cover?: string | null): string | undefined {
@@ -80,8 +80,25 @@ function getDueDateLabel(reqItem: BookRequestItem): string {
   return "—";
 }
 
+function getStatusBadgeClasses(status: string): string {
+  switch (status.trim().toLowerCase()) {
+    case "pending":
+      return "bg-amber-50 text-amber-700";
+    case "approved":
+      return "bg-emerald-50 text-emerald-700";
+    case "returned":
+      return "bg-blue-50 text-blue-700";
+    case "overdue":
+      return "bg-rose-50 text-rose-700";
+    default:
+      return "bg-slate-100 text-slate-700";
+  }
+}
+
 export default function BooksRequests() {
   const [requests, setRequests] = useState<BookRequestItem[]>([]);
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [selectedStatus, setSelectedStatus] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string>("");
 
   async function loadBookRequests(): Promise<void> {
@@ -125,6 +142,28 @@ export default function BooksRequests() {
     void loadBookRequests();
   }, []);
 
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const normalizedStatusFilter = selectedStatus.trim().toLowerCase();
+
+  const filteredRequests = requests.filter((reqItem) => {
+    const username = String(reqItem.username ?? "").toLowerCase();
+    const title = String(reqItem.title ?? "").toLowerCase();
+    const matchesSearch =
+      !normalizedSearch ||
+      username.includes(normalizedSearch) ||
+      title.includes(normalizedSearch);
+
+    const itemStatus = String(reqItem.status ?? "")
+      .trim()
+      .toLowerCase();
+    const matchesStatus =
+      !normalizedStatusFilter || itemStatus === normalizedStatusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  const hasActiveFilters = Boolean(normalizedSearch || normalizedStatusFilter);
+
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
       <aside className="shrink-0">
@@ -135,16 +174,60 @@ export default function BooksRequests() {
         <header className="mb-7 border-b border-slate-200/80 pb-5">
           <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700">
             <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
-            Loan Requests
+            Borrow Requests
           </div>
           <h1 className="mt-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-blue-700 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
             Books Requests
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">
-            Review pending loan requests from members and approve them for
+            Review loan requests from members and approve pending ones for
             pickup.
           </p>
         </header>
+
+        {!errorMsg && requests.length > 0 && (
+          <section
+            aria-label="Search and filter requests"
+            className="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm md:flex-row md:items-center md:justify-between"
+          >
+            <div className="relative flex-1">
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search by username or book title..."
+                aria-label="Search by username or book title"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 pr-10 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-md px-1.5 py-0.5 text-xs font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <select
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+                aria-label="Filter by status"
+                className="h-11 min-w-[190px] cursor-pointer rounded-full border-2 border-indigo-200 bg-gradient-to-r from-indigo-50 to-sky-50 px-4 text-sm font-semibold text-indigo-900 shadow-xs transition hover:border-indigo-300 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
+              >
+                <option value="">All Statuses</option>
+                <option value="pending">pending</option>
+                <option value="not borrowed yet">not borrowed yet</option>
+                <option value="approved">approved</option>
+                <option value="returned">returned</option>
+                <option value="overdue">overdue</option>
+              </select>
+            </div>
+          </section>
+        )}
 
         {errorMsg && (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center">
@@ -155,20 +238,34 @@ export default function BooksRequests() {
         {!errorMsg && requests.length === 0 && (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center">
             <p className="text-sm text-slate-500">
-              There are no pending book requests right now.
+              There are no book requests right now.
             </p>
           </div>
         )}
 
-        {!errorMsg && requests.length > 0 && (
+        {!errorMsg && requests.length > 0 && filteredRequests.length === 0 && (
+          <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center">
+            <p className="text-sm text-slate-500">
+              {hasActiveFilters
+                ? "No requests match your search or status filter."
+                : "There are no book requests right now."}
+            </p>
+          </div>
+        )}
+
+        {!errorMsg && filteredRequests.length > 0 && (
           <section
             aria-label="Books requests list"
             className="flex flex-col gap-4"
           >
-            {requests.map((reqItem, index) => {
+            {filteredRequests.map((reqItem, index) => {
               const coverSrc = resolveCoverUrl(reqItem.cover);
               const itemKey = reqItem.loan_id ?? reqItem.id ?? index;
               const titleText = reqItem.title ?? `Book #${reqItem.book_id}`;
+              const isPending =
+                String(reqItem.status ?? "")
+                  .trim()
+                  .toLowerCase() === "pending";
 
               return (
                 <article
@@ -197,7 +294,9 @@ export default function BooksRequests() {
                             {reqItem.genre}
                           </span>
                         )}
-                        <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadgeClasses(reqItem.status)}`}
+                        >
                           {reqItem.status}
                         </span>
                       </div>
@@ -235,14 +334,16 @@ export default function BooksRequests() {
                     </div>
                   </div>
 
-                  <div className="w-full shrink-0 sm:w-auto">
-                    <button
-                      type="button"
-                      className="w-full cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto"
-                    >
-                      Approve
-                    </button>
-                  </div>
+                  {isPending && (
+                    <div className="w-full shrink-0 sm:w-auto">
+                      <button
+                        type="button"
+                        className="w-full cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto"
+                      >
+                        Approve
+                      </button>
+                    </div>
+                  )}
                 </article>
               );
             })}

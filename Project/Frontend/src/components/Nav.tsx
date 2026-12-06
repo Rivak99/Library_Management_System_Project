@@ -1,11 +1,29 @@
 import "./Nav.css";
 import { Link, useNavigate } from "react-router-dom";
-import { AuthContext } from "../src/Context";
-import { useContext } from "react";
+import { AuthContext } from "../Context";
+import { useContext, useEffect, useState } from "react";
+
+const SIDEBAR_COLLAPSED_KEY = "sbl09_collapsed";
 
 export default function Nav() {
   const { role, setRole } = useContext(AuthContext);
   const navigate = useNavigate();
+
+  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(isCollapsed));
+    } catch {
+      // ignore storage errors
+    }
+  }, [isCollapsed]);
 
   const handleLogout = async () => {
     try {
@@ -20,14 +38,21 @@ export default function Nav() {
       navigate("/Login");
     }
   };
+
   return (
     <aside className="sbl-09__rail">
-      <input type="checkbox" id="sbl09-c" className="sbl-09__state " />
-      <label htmlFor="sbl09-c" className="sbl-09__fold  w-[50px] ">
-        <i className="fa fa-bars "></i>
-        <span className="sbl-09__txt "></span>
+      <input
+        type="checkbox"
+        id="sbl09-c"
+        className="sbl-09__state"
+        checked={isCollapsed}
+        onChange={(e) => setIsCollapsed(e.target.checked)}
+      />
+      <label htmlFor="sbl09-c" className="sbl-09__fold w-[50px]">
+        <i className="fa fa-bars"></i>
+        <span className="sbl-09__txt"></span>
       </label>
-      <div className="sbl-09__brand ">
+      <div className="sbl-09__brand">
         <span className="sbl-09__word">
           <img
             className="w-[200px] h-[150px] mt-[-20px]"

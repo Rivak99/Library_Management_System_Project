@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./Signup.css";
+import "../Signup.css";
 import Credentials from "../components/Credentials";
 import AuthInput from "../components/AuthInput";
 

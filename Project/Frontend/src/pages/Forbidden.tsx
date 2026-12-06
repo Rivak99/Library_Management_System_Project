@@ -1,4 +1,4 @@
-import "./Forbidden.css";
+import "../Forbidden.css";
 
 export default function Forbidden() {
   return (

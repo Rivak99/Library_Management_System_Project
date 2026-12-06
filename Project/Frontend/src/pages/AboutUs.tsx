@@ -1,4 +1,4 @@
-import "./index.css";
+import "../index.css";
 import Nav from "../components/Nav";
 
 import { BookOpen, ShieldCheck, Clock, Sparkles, PhoneLog } from "lucide-react";

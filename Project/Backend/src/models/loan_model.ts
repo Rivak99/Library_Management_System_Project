@@ -16,7 +16,6 @@ class LoanModel {
       FROM loans l
       LEFT JOIN books b ON l.book_id = b.id
       LEFT JOIN users u ON l.user_id = u.id
-      WHERE l.status = 'pending'
     `);
     return rows as loansType[];
   }

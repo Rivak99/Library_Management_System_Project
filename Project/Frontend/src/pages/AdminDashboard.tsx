@@ -340,38 +340,6 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Search by title/author + Filter by type */}
-        <section
-          aria-label="Search and filter books"
-          className="mb-7 flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm md:flex-row md:items-center md:justify-between"
-        >
-          <div className="flex-1">
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by title or author..."
-              aria-label="Search by title or author"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10"
-            />
-          </div>
-
-          <select
-            value={selectedGenre}
-            onChange={(e) => setSelectedGenre(e.target.value)}
-            aria-label="Filter by type"
-            className="h-11 min-w-[210px] cursor-pointer rounded-full border-2 border-indigo-200 bg-gradient-to-r from-indigo-50 to-sky-50 px-4 text-sm font-semibold text-indigo-900 shadow-xs transition hover:border-indigo-300 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
-          >
-            <option value="">All Types</option>
-            {genres.map((g) => (
-              <option key={g.id} value={g.type}>
-                {g.type}
-              </option>
-            ))}
-            <option value={UNCATEGORIZED_LABEL}>{UNCATEGORIZED_LABEL}</option>
-          </select>
-        </section>
-
         <section
           aria-label="Manage types"
           className="mb-7 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
@@ -477,6 +445,36 @@ export default function AdminDashboard() {
                 </div>
               )}
           </div>
+        </section>
+        <section
+          aria-label="Search and filter books"
+          className="mb-7 flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm md:flex-row md:items-center md:justify-between"
+        >
+          <div className="flex-1">
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search by title or author..."
+              aria-label="Search by title or author"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+            />
+          </div>
+
+          <select
+            value={selectedGenre}
+            onChange={(e) => setSelectedGenre(e.target.value)}
+            aria-label="Filter by type"
+            className="h-11 min-w-[210px] cursor-pointer rounded-full border-2 border-indigo-200 bg-gradient-to-r from-indigo-50 to-sky-50 px-4 text-sm font-semibold text-indigo-900 shadow-xs transition hover:border-indigo-300 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
+          >
+            <option value="">All Types</option>
+            {genres.map((g) => (
+              <option key={g.id} value={g.type}>
+                {g.type}
+              </option>
+            ))}
+            <option value={UNCATEGORIZED_LABEL}>{UNCATEGORIZED_LABEL}</option>
+          </select>
         </section>
 
         {/* Books list */}

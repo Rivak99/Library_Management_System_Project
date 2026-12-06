@@ -18,18 +18,18 @@ class GenreController {
 
   public static async addGenre(req: Request, res: Response): Promise<void> {
     try {
-      const type = String(req.body?.type ?? "").trim();
+      const type = req.body?.type;
       if (!type) {
         res.status(400).json({ message: "Genre type is required" });
         return;
       }
 
-      const status = await GenreService.addGenre(type);
-      if (status === 201) {
+      const result = await GenreService.addGenre(type);
+      if (result === 201) {
         res.status(201).json({ message: "Genre created" });
         return;
       }
-      if (status === 409) {
+      if (result === 409) {
         res.status(409).json({ message: "This type already exists" });
         return;
       }

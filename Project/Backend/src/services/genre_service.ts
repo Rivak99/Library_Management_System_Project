@@ -64,7 +64,7 @@ class GenreService {
         return 409;
       }
 
-      return await GenreModel.updateGenre(id, type.trim());
+      return await GenreModel.updateGenre(id, type);
     } catch (error) {
       if (
         error instanceof Error &&
