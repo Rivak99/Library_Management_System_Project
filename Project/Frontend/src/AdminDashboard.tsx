@@ -525,14 +525,12 @@ export default function AdminDashboard() {
                         <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
                           {displayGenre}
                         </span>
-                        {typeof book.available_copies === "number" && (
-                          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                            Available copies :{" "}
-                            {book.available_copies > 0
-                              ? book.available_copies
-                              : "out of stock"}
-                          </span>
-                        )}
+                        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                          Available copies :{" "}
+                          {Number(book.available_copies) > 0
+                            ? book.available_copies
+                            : "out of stock"}
+                        </span>
                       </div>
 
                       <h2 className="truncate text-lg font-bold text-slate-900">

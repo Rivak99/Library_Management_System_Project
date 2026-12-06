@@ -15,7 +15,7 @@ type genreType = {
   id: number;
   type: string;
 };
-type loansType = bookType & {
+type loansType = {
   id: number;
   user_id: number;
   book_id: number;

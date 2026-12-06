@@ -205,7 +205,7 @@ export default function UsersDashboard() {
                             bg-emerald-50 text-emerald-700"
                         >
                           Available quantity :{" "}
-                          {book.available_copies > 0
+                          {Number(book.available_copies) > 0
                             ? book.available_copies
                             : "Out of stock"}
                         </span>
@@ -229,7 +229,7 @@ export default function UsersDashboard() {
                   <div className="w-full shrink-0 sm:w-auto">
                     <button
                       type="button"
-                      onClick={() => void handleRequestBook(book)}
+                      onClick={() => handleRequestBook(book)}
                       className="w-full cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto"
                     >
                       Request Book
