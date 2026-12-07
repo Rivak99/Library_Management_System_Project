@@ -30,7 +30,7 @@ function resolveCoverUrl(cover?: string | null): string | undefined {
   if (normalizedPath.startsWith("uploads/")) {
     return `${API_BASE}/${normalizedPath}`;
   }
-  return `${API_BASE}/uploads/booksCover/${normalizedPath}`;
+  return `${API_BASE}/uploads/BookCover/${normalizedPath}`;
 }
 
 export default function AdminDashboard() {
@@ -186,6 +186,35 @@ export default function AdminDashboard() {
     setFormError("");
     setBookNotice("");
 
+    const normalizedTitle = bookForm.title.trim().toLowerCase();
+    const normalizedAuthor = bookForm.author.trim().toLowerCase();
+    const trimmedGenre = bookForm.genre.trim();
+
+    if (!editingBook && !trimmedGenre) {
+      setFormError("Genre cannot be empty (required field).");
+      return;
+    }
+
+    const isDuplicateTitleAndAuthor = books.some((book) => {
+      if (editingBook && book.id === editingBook.id) {
+        return false;
+      }
+      const existingTitle = String(book.title ?? "")
+        .trim()
+        .toLowerCase();
+      const existingAuthor = String(book.author ?? "")
+        .trim()
+        .toLowerCase();
+      return (
+        existingTitle === normalizedTitle && existingAuthor === normalizedAuthor
+      );
+    });
+
+    if (isDuplicateTitleAndAuthor) {
+      setFormError("A book with this title and author already exists.");
+      return;
+    }
+
     const totalCopies = Number(bookForm.total_copies);
     if (!totalCopies || totalCopies < 1) {
       setFormError("Total copies must be at least 1.");
@@ -209,7 +238,7 @@ export default function AdminDashboard() {
     formData.append("title", bookForm.title.trim());
     formData.append("author", bookForm.author.trim());
     formData.append("isbn", bookForm.isbn.trim());
-    formData.append("genre", bookForm.genre.trim());
+    formData.append("genre", trimmedGenre);
     formData.append("cover", bookForm.cover);
     formData.append("total_copies", String(totalCopies));
     formData.append("available_copies", String(availableCopies));
@@ -428,9 +457,9 @@ export default function AdminDashboard() {
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      <aside className="shrink-0">
+      <section className="sbl-09">
         <Nav />
-      </aside>
+      </section>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 font-sans sm:px-8 sm:py-8">
         <header className="mb-7 flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-end">
@@ -448,13 +477,18 @@ export default function AdminDashboard() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={openAddBookModal}
-            className="cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-          >
-            + Add Book
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2 text-sm font-semibold text-blue-800">
+              Total Books: {books.length}
+            </div>
+            <button
+              type="button"
+              onClick={openAddBookModal}
+              className="cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              + Add Book
+            </button>
+          </div>
         </header>
 
         {bookNotice && (
@@ -774,7 +808,8 @@ export default function AdminDashboard() {
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Genre
+                    Genre{" "}
+                    {!editingBook && <span className="text-red-600">*</span>}
                   </label>
                   <select
                     value={bookForm.genre}

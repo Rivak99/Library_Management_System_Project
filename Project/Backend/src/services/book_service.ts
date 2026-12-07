@@ -30,9 +30,7 @@ class BookService {
       throw new Error("parameters are required.");
     }
 
-    const coverPath = filename
-      ? `/uploads/booksCover/${filename}`
-      : cover || "";
+    const coverPath = filename ? `/uploads/BookCover/${filename}` : cover || "";
 
     try {
       const id = await BookModel.addBook(
@@ -70,7 +68,7 @@ class BookService {
     }
 
     const cover = filename
-      ? `/uploads/booksCover/${filename}`
+      ? `/uploads/BookCover/${filename}`
       : String(data.cover ?? "");
 
     try {

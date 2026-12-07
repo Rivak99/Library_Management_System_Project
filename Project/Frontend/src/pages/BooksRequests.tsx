@@ -166,9 +166,9 @@ export default function BooksRequests() {
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      <aside className="shrink-0">
+      <section className="sbl-09">
         <Nav />
-      </aside>
+      </section>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 font-sans sm:px-8 sm:py-8">
         <header className="mb-7 border-b border-slate-200/80 pb-5">
