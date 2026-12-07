@@ -14,5 +14,24 @@ class LoanController {
 
     res.status(201).json(result);
   }
+  public static async getMyBorrowedBooks(
+    req: Request,
+    res: Response,
+  ): Promise<void> {
+    try {
+      const userId = Number((req as any).user?.id);
+
+      if (!userId) {
+        res.status(401).json({ message: "Unauthorized" });
+        return;
+      }
+
+      const books = await LoanService.getBorrowedBooksByUserId(userId);
+      res.status(200).json(books);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Server error" });
+    }
+  }
 }
 export default LoanController;

@@ -14,5 +14,19 @@ class LoanService {
       return 500;
     }
   }
+  public static async getBorrowedBooksByUserId(
+    userId: number,
+  ): Promise<loansType[]> {
+    if (!userId) {
+      throw new Error("Invalid user ID.");
+    }
+
+    try {
+      return await LoanModel.getBorrowedBooksByUserId(userId);
+    } catch (err) {
+      console.error("Error:", err);
+      throw new Error("Unable to retrieve borrowed books.");
+    }
+  }
 }
 export default LoanService;

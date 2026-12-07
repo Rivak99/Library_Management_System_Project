@@ -12,6 +12,7 @@ export interface AdminBookItem {
   isbn?: string;
   genre: string;
   cover?: string | null;
+  total_copies?: number;
   available_copies?: number;
   reading_days?: number;
 }
@@ -46,14 +47,18 @@ export default function AdminDashboard() {
   const [editingGenreType, setEditingGenreType] = useState<string>("");
   const [genreFeedback, setGenreFeedback] = useState<string>("");
 
-  // Book modal / form UI state (book mutation APIs intentionally not written yet)
+  // Book modal / form UI state
   const [bookModalOpen, setBookModalOpen] = useState<boolean>(false);
   const [editingBook, setEditingBook] = useState<AdminBookItem | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [formError, setFormError] = useState<string>("");
   const [bookForm, setBookForm] = useState({
     title: "",
     author: "",
     isbn: "",
     genre: "",
+    cover: "",
+    total_copies: "1",
     available_copies: "1",
     reading_days: "14",
   });
@@ -117,11 +122,15 @@ export default function AdminDashboard() {
 
   function openAddBookModal(): void {
     setEditingBook(null);
+    setCoverFile(null);
+    setFormError("");
     setBookForm({
       title: "",
       author: "",
       isbn: "",
       genre: genres[0]?.type ?? "",
+      cover: "",
+      total_copies: "1",
       available_copies: "1",
       reading_days: "14",
     });
@@ -130,33 +139,147 @@ export default function AdminDashboard() {
 
   function openEditBookModal(book: AdminBookItem): void {
     setEditingBook(book);
+    setCoverFile(null);
+    setFormError("");
+    const total = book.total_copies ?? book.available_copies ?? 1;
+    const available = book.available_copies ?? total;
     setBookForm({
       title: book.title ?? "",
       author: book.author ?? "",
       isbn: book.isbn ?? "",
       genre: book.genre ?? "",
-      available_copies: String(book.available_copies ?? 1),
+      cover: book.cover ?? "",
+      total_copies: String(total),
+      available_copies: String(available),
       reading_days: String(book.reading_days ?? 14),
     });
     setBookModalOpen(true);
   }
 
-  function handleBookFormSubmit(e: React.FormEvent): void {
-    e.preventDefault();
-    // Add / Edit Book API calls will be added next
-    setBookNotice(
-      editingBook
-        ? `Ready to save edits for "${bookForm.title}" (Book update API pending).`
-        : `Ready to add "${bookForm.title}" (Book create API pending).`,
-    );
-    setBookModalOpen(false);
+  function handleTotalCopiesChange(nextValue: string): void {
+    setFormError("");
+    setBookForm((prev) => {
+      const prevTotal = Number(prev.total_copies) || 0;
+      const prevAvailable = Number(prev.available_copies) || 0;
+      const parsedNext = Number(nextValue);
+
+      if (nextValue === "" || Number.isNaN(parsedNext)) {
+        return {
+          ...prev,
+          total_copies: nextValue,
+        };
+      }
+
+      const delta = parsedNext - prevTotal;
+      const nextAvailable = Math.max(0, prevAvailable + delta);
+
+      return {
+        ...prev,
+        total_copies: nextValue,
+        available_copies: String(nextAvailable),
+      };
+    });
   }
 
-  function handleDeleteBookClick(book: AdminBookItem): void {
-    // Delete Book API call will be added next
-    setBookNotice(
-      `Selected "${book.title}" for deletion (Book delete API pending).`,
-    );
+  async function handleBookFormSubmit(e: React.FormEvent): Promise<void> {
+    e.preventDefault();
+    setFormError("");
+    setBookNotice("");
+
+    const totalCopies = Number(bookForm.total_copies);
+    if (!totalCopies || totalCopies < 1) {
+      setFormError("Total copies must be at least 1.");
+      return;
+    }
+
+    const availableCopies = editingBook
+      ? Number(bookForm.available_copies)
+      : totalCopies;
+    const readingDays = Number(bookForm.reading_days) || 14;
+
+    if (availableCopies > totalCopies) {
+      setFormError("Available copies cannot be greater than total copies.");
+      return;
+    }
+
+    const formData = new FormData();
+    if (editingBook) {
+      formData.append("id", String(editingBook.id));
+    }
+    formData.append("title", bookForm.title.trim());
+    formData.append("author", bookForm.author.trim());
+    formData.append("isbn", bookForm.isbn.trim());
+    formData.append("genre", bookForm.genre.trim());
+    formData.append("cover", bookForm.cover);
+    formData.append("total_copies", String(totalCopies));
+    formData.append("available_copies", String(availableCopies));
+    formData.append("reading_days", String(readingDays));
+
+    if (coverFile) {
+      formData.append("cover", coverFile);
+    }
+
+    const endpoint = editingBook
+      ? `${BOOKS_API}/UpdateBook`
+      : `${BOOKS_API}/AddBook`;
+    const method = editingBook ? "PUT" : "POST";
+
+    try {
+      const response = await fetch(endpoint, {
+        method,
+        credentials: "include",
+        body: formData,
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setFormError(
+          data.message ||
+            (editingBook ? "Failed to update book." : "Failed to add book."),
+        );
+        return;
+      }
+
+      setBookNotice(
+        data.message ||
+          (editingBook
+            ? "Book updated successfully."
+            : "Book added successfully."),
+      );
+      setBookModalOpen(false);
+      setCoverFile(null);
+      setFormError("");
+      await loadBooks();
+    } catch (err) {
+      console.error("Save book error:", err);
+      setFormError("Network error while saving book.");
+    }
+  }
+
+  async function handleDeleteBookClick(book: AdminBookItem): Promise<void> {
+    setBookNotice("");
+    try {
+      const response = await fetch(`${BOOKS_API}/DeleteBook`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ id: book.id }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setBookNotice(data.message || "Failed to delete book.");
+        return;
+      }
+
+      setBookNotice(data.message || "Book deleted successfully.");
+      await loadBooks();
+    } catch (err) {
+      console.error("Delete book error:", err);
+      setBookNotice("Network error while deleting book.");
+    }
   }
 
   async function handleAddGenre(e: React.FormEvent): Promise<void> {
@@ -316,7 +439,7 @@ export default function AdminDashboard() {
               <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
               Admin Panel
             </div>
-            <h1 className="mt-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-blue-700 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
+            <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Library Management
             </h1>
             <p className="mt-1.5 text-sm text-slate-500">
@@ -446,6 +569,7 @@ export default function AdminDashboard() {
               )}
           </div>
         </section>
+
         <section
           aria-label="Search and filter books"
           className="mb-7 flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm md:flex-row md:items-center md:justify-between"
@@ -497,6 +621,7 @@ export default function AdminDashboard() {
             {filteredBooks.map((book) => {
               const coverSrc = resolveCoverUrl(book.cover);
               const displayGenre = book.genre?.trim() || UNCATEGORIZED_LABEL;
+              const availableCount = Number(book.available_copies ?? 0);
 
               return (
                 <article
@@ -523,12 +648,15 @@ export default function AdminDashboard() {
                         <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
                           {displayGenre}
                         </span>
-                        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                          Available copies :{" "}
-                          {Number(book.available_copies) > 0
-                            ? book.available_copies
-                            : "out of stock"}
-                        </span>
+                        {availableCount > 0 ? (
+                          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                            Available copies: {availableCount}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                            Out of stock
+                          </span>
+                        )}
                       </div>
 
                       <h2 className="truncate text-lg font-bold text-slate-900">
@@ -555,7 +683,7 @@ export default function AdminDashboard() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDeleteBookClick(book)}
+                      onClick={() => void handleDeleteBookClick(book)}
                       className="cursor-pointer rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100"
                     >
                       Delete
@@ -567,7 +695,7 @@ export default function AdminDashboard() {
           </section>
         )}
 
-        {/* Add / Edit Book UI Modal (API wiring skipped for now) */}
+        {/* Add / Edit Book Modal */}
         {bookModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
             <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
@@ -576,88 +704,160 @@ export default function AdminDashboard() {
               </h2>
 
               <form
-                onSubmit={handleBookFormSubmit}
+                onSubmit={(e) => void handleBookFormSubmit(e)}
                 className="mt-4 flex flex-col gap-3"
               >
-                <input
-                  type="text"
-                  required
-                  value={bookForm.title}
-                  onChange={(e) =>
-                    setBookForm((prev) => ({ ...prev, title: e.target.value }))
-                  }
-                  placeholder="Book title"
-                  className="h-10 rounded-xl border border-slate-200 px-3.5 text-sm"
-                />
-                <input
-                  type="text"
-                  required
-                  value={bookForm.author}
-                  onChange={(e) =>
-                    setBookForm((prev) => ({ ...prev, author: e.target.value }))
-                  }
-                  placeholder="Author"
-                  className="h-10 rounded-xl border border-slate-200 px-3.5 text-sm"
-                />
-                <input
-                  type="text"
-                  value={bookForm.isbn}
-                  onChange={(e) =>
-                    setBookForm((prev) => ({ ...prev, isbn: e.target.value }))
-                  }
-                  placeholder="ISBN"
-                  className="h-10 rounded-xl border border-slate-200 px-3.5 text-sm"
-                />
-                <select
-                  value={bookForm.genre}
-                  onChange={(e) =>
-                    setBookForm((prev) => ({ ...prev, genre: e.target.value }))
-                  }
-                  className="h-10 rounded-xl border border-slate-200 px-3.5 text-sm"
-                >
-                  <option value="">Select type</option>
-                  {genres.map((g) => (
-                    <option key={g.id} value={g.type}>
-                      {g.type}
-                    </option>
-                  ))}
-                  <option value={UNCATEGORIZED_LABEL}>
-                    {UNCATEGORIZED_LABEL}
-                  </option>
-                </select>
-                <div className="grid grid-cols-2 gap-3">
+                {formError && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700">
+                    {formError}
+                  </div>
+                )}
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Title
+                  </label>
                   <input
-                    type="number"
-                    min={0}
-                    value={bookForm.available_copies}
-                    onChange={(e) =>
+                    type="text"
+                    required
+                    value={bookForm.title}
+                    onChange={(e) => {
+                      setFormError("");
                       setBookForm((prev) => ({
                         ...prev,
-                        available_copies: e.target.value,
-                      }))
-                    }
-                    placeholder="Copies"
-                    className="h-10 rounded-xl border border-slate-200 px-3.5 text-sm"
+                        title: e.target.value,
+                      }));
+                    }}
+                    placeholder="Book title"
+                    className="h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm"
                   />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Author
+                  </label>
                   <input
-                    type="number"
-                    min={1}
-                    value={bookForm.reading_days}
-                    onChange={(e) =>
+                    type="text"
+                    required
+                    value={bookForm.author}
+                    onChange={(e) => {
+                      setFormError("");
                       setBookForm((prev) => ({
                         ...prev,
-                        reading_days: e.target.value,
-                      }))
-                    }
-                    placeholder="Reading days"
-                    className="h-10 rounded-xl border border-slate-200 px-3.5 text-sm"
+                        author: e.target.value,
+                      }));
+                    }}
+                    placeholder="Author"
+                    className="h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    ISBN
+                  </label>
+                  <input
+                    type="text"
+                    value={bookForm.isbn}
+                    onChange={(e) => {
+                      setFormError("");
+                      setBookForm((prev) => ({
+                        ...prev,
+                        isbn: e.target.value,
+                      }));
+                    }}
+                    placeholder="ISBN"
+                    className="h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Genre
+                  </label>
+                  <select
+                    value={bookForm.genre}
+                    onChange={(e) => {
+                      setFormError("");
+                      setBookForm((prev) => ({
+                        ...prev,
+                        genre: e.target.value,
+                      }));
+                    }}
+                    className="h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm"
+                  >
+                    <option value="">Select type</option>
+                    {genres.map((g) => (
+                      <option key={g.id} value={g.type}>
+                        {g.type}
+                      </option>
+                    ))}
+                    <option value={UNCATEGORIZED_LABEL}>
+                      {UNCATEGORIZED_LABEL}
+                    </option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Total Copies
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      value={bookForm.total_copies}
+                      onChange={(e) => handleTotalCopiesChange(e.target.value)}
+                      className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Reading Days
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      value={bookForm.reading_days}
+                      onChange={(e) => {
+                        setFormError("");
+                        setBookForm((prev) => ({
+                          ...prev,
+                          reading_days: e.target.value,
+                        }));
+                      }}
+                      className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Cover Image
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      setFormError("");
+                      setCoverFile(e.target.files?.[0] ?? null);
+                    }}
+                    className="block w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
                   />
                 </div>
 
                 <div className="mt-2 flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => setBookModalOpen(false)}
+                    onClick={() => {
+                      setBookModalOpen(false);
+                      setCoverFile(null);
+                      setFormError("");
+                    }}
                     className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600"
                   >
                     Cancel

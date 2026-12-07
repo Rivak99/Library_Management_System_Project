@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Context";
 import { useContext, useEffect, useState } from "react";
 
-const SIDEBAR_COLLAPSED_KEY = "sbl09_collapsed";
+const SIDEBAR_COLLAPSED_KEY = "collapsed";
 
 export default function Nav() {
   const { role, setRole } = useContext(AuthContext);
@@ -20,9 +20,7 @@ export default function Nav() {
   useEffect(() => {
     try {
       localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(isCollapsed));
-    } catch {
-      // ignore storage errors
-    }
+    } catch {}
   }, [isCollapsed]);
 
   const handleLogout = async () => {

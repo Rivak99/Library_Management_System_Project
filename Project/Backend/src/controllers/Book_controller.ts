@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import BookService from "../services/book_service.js";
+
 class BookController {
   public static async getBooks(req: Request, res: Response): Promise<void> {
     const result = await BookService.getbooks();
@@ -12,27 +13,73 @@ class BookController {
       return;
     }
 
-    res.status(201).json(result);
+    res.status(200).json(result);
   }
 
-  public static async getMyBorrowedBooks(
-    req: Request,
-    res: Response,
-  ): Promise<void> {
+  public static async createBook(req: Request, res: Response): Promise<void> {
     try {
-      const userId = Number((req as any).user?.id);
+      const {
+        title,
+        author,
+        isbn,
+        genre,
+        cover,
+        total_copies,
+        available_copies,
+        reading_days,
+      } = req.body;
 
-      if (!userId) {
-        res.status(401).json({ message: "Unauthorized" });
-        return;
-      }
+      const id = await BookService.addBook(
+        title,
+        author,
+        isbn,
+        genre,
+        cover,
+        total_copies,
+        available_copies,
+        reading_days,
+        req.file?.filename,
+      );
 
-      const books = await BookService.getBorrowedBooksByUserId(userId);
-      res.status(200).json(books);
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ message: "Server error" });
+      res.status(201).json({
+        message: "Book added successfully",
+        id,
+      });
+    } catch (err: any) {
+      res.status(400).json({
+        message: err?.message || "Failed to add book",
+      });
+    }
+  }
+
+  public static async editBook(req: Request, res: Response): Promise<void> {
+    try {
+      const book = await BookService.editBook(req.body, req.file?.filename);
+      res.status(200).json({
+        message: "Book updated successfully",
+        book,
+      });
+    } catch (err: any) {
+      res.status(400).json({
+        message: err?.message || "Failed to update book",
+      });
+    }
+  }
+
+  public static async deleteBook(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.body;
+      await BookService.deleteBook(id);
+
+      res.status(200).json({
+        message: "Book deleted successfully",
+      });
+    } catch (err: any) {
+      res.status(400).json({
+        message: err?.message || "Failed to delete book",
+      });
     }
   }
 }
+
 export default BookController;
