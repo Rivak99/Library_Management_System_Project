@@ -23,7 +23,7 @@ export interface GenreItem {
 }
 
 function resolveCoverUrl(cover?: string | null): string | undefined {
-  if (!cover || !cover.trim()) return undefined;
+  if (!cover) return undefined;
   const trimmed = cover.trim().replace(/\\/g, "/");
   const normalizedPath = trimmed.replace(/^\/+/, "");
 
@@ -190,8 +190,8 @@ export default function AdminDashboard() {
     const normalizedAuthor = bookForm.author.trim().toLowerCase();
     const trimmedGenre = bookForm.genre.trim();
 
-    if (!editingBook && !trimmedGenre) {
-      setFormError("Genre cannot be empty (required field).");
+    if (!trimmedGenre) {
+      setFormError("Genre is required.");
       return;
     }
 
@@ -315,7 +315,10 @@ export default function AdminDashboard() {
     e.preventDefault();
     setGenreFeedback("");
     const trimmed = newGenreType.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      setGenreFeedback("Type is required.");
+      return;
+    }
 
     try {
       const response = await fetch(`${BOOKS_API}/AddGenre`, {
@@ -456,7 +459,7 @@ export default function AdminDashboard() {
   });
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen text-slate-900">
       <section className="sbl-09">
         <Nav />
       </section>
@@ -479,7 +482,7 @@ export default function AdminDashboard() {
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2 text-sm font-semibold text-blue-800">
-              Total Books: {books.length}
+              Total Books : {books.length}
             </div>
             <button
               type="button"
@@ -517,7 +520,10 @@ export default function AdminDashboard() {
             <input
               type="text"
               value={newGenreType}
-              onChange={(e) => setNewGenreType(e.target.value)}
+              onChange={(e) => {
+                setNewGenreType(e.target.value);
+                if (genreFeedback) setGenreFeedback("");
+              }}
               placeholder="New type name (e.g. Fiction, History)..."
               className="h-10 flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
             />
@@ -561,9 +567,7 @@ export default function AdminDashboard() {
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
-                      void handleDeleteGenre(selectedManagedGenre.id)
-                    }
+                    onClick={() => handleDeleteGenre(selectedManagedGenre.id)}
                     className="h-10 cursor-pointer rounded-xl border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-700 transition hover:bg-red-100"
                   >
                     Delete
@@ -684,7 +688,7 @@ export default function AdminDashboard() {
                         </span>
                         {availableCount > 0 ? (
                           <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                            Available copies: {availableCount}
+                            Available copies : {availableCount}
                           </span>
                         ) : (
                           <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
@@ -808,8 +812,7 @@ export default function AdminDashboard() {
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Genre{" "}
-                    {!editingBook && <span className="text-red-600">*</span>}
+                    Genre <span className="text-red-600">*</span>
                   </label>
                   <select
                     value={bookForm.genre}

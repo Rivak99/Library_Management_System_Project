@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import "../index.css";
 import Nav from "../components/Nav";
 
 interface AnnouncementItem {
@@ -184,7 +183,7 @@ export default function AdminAnnouncements() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen">
       <section className="sbl-09">
         <Nav />
       </section>

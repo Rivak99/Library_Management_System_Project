@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
+/* we set layer base to set a global rule to plain HTML without writing classes on every tag */
 @layer base {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+  * {
+    @apply box-border m-0 p-0;
+  }
+  body {
+    @apply bg-slate-100;
   }
 }

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import "./Credentials.css";
 
 interface AuthInputProps {
   id: string;

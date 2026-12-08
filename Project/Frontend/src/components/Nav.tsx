@@ -1,4 +1,3 @@
-import "./Nav.css";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Context";
 import { useContext, useEffect, useState } from "react";
@@ -37,21 +36,51 @@ export default function Nav() {
     }
   };
 
+  const linkClass =
+    "grid grid-cols-[20px_1fr] items-center p-1 gap-[16px] min-h-[40px] w-auto rounded-[6px] font-medium text-[14px] leading-none text-white no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgba(18,0,121,0.863)] focus-visible:outline-offset-2";
+
+  const labelTextClass = `text-[18px] transition-opacity duration-180 ease-in-out ${
+    isCollapsed
+      ? "opacity-0 w-0 overflow-hidden delay-0"
+      : "opacity-100 delay-120"
+  }`;
+
+  const iconClass = "text-[22px]";
+
   return (
-    <aside className="sbl-09__rail">
+    <aside
+      className={`sticky top-0 flex flex-col gap-[2px] bg-[#2c4b7c] py-4 px-[10px] h-dvh self-start box-border overflow-y-auto overflow-x-hidden font-sans  transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+        isCollapsed ? "w-[68px]" : "w-[280px]"
+      }`}
+    >
       <input
         type="checkbox"
         id="sbl09-c"
-        className="sbl-09__state"
+        className="peer absolute opacity-0 w-px h-px pointer-events-none"
         checked={isCollapsed}
         onChange={(e) => setIsCollapsed(e.target.checked)}
       />
-      <label htmlFor="sbl09-c" className="sbl-09__fold w-[50px]">
-        <i className="fa fa-bars"></i>
-        <span className="sbl-09__txt"></span>
+
+      <label
+        htmlFor="sbl09-c"
+        className="grid grid-cols-[20px_1fr] items-center min-h-[35px] w-[50px] px-[14px] rounded-[10px] font-medium text-[14px] leading-none text-[#f1eeee]/87 no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out mt-0 hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[rgba(18,0,121,0.863)] peer-focus-visible:outline-offset-2"
+      >
+        <i
+          className={`fa fa-bars ${iconClass} transition-transform duration-200 ${
+            isCollapsed ? "rotate-180" : ""
+          }`}
+        ></i>
+        <span className={labelTextClass}></span>
       </label>
-      <div className="sbl-09__brand">
-        <span className="sbl-09__word">
+
+      <div>
+        <span
+          className={`block text-[18px] transition-opacity duration-180 ease-in-out ${
+            isCollapsed
+              ? "opacity-0 w-0 overflow-hidden delay-0"
+              : "opacity-100 delay-120"
+          }`}
+        >
           <img
             className="w-[200px] h-[150px] mt-[-20px]"
             src="../public/logo4.png"
@@ -59,57 +88,59 @@ export default function Nav() {
           />
         </span>
       </div>
-      <nav className="sbl-09__nav" aria-label="Main">
+
+      <nav className="flex flex-col flex-1 gap-[10px]" aria-label="Main">
         {role === 1 && (
           <>
-            <Link to="/UsersDashboard">
-              <i className="fa fa-dashboard"></i>
-              <span className="sbl-09__txt">Dashboard</span>
+            <Link to="/UsersDashboard" className={linkClass}>
+              <i className={`fa fa-dashboard ${iconClass}`}></i>
+              <span className={labelTextClass}>Dashboard</span>
             </Link>
-            <Link to="/BorrowedBooks">
-              <i className="fa fa-book"></i>
-              <span className="sbl-09__txt">Borrowed books</span>
+            <Link to="/BorrowedBooks" className={linkClass}>
+              <i className={`fa fa-book ${iconClass}`}></i>
+              <span className={labelTextClass}>Borrowed books</span>
             </Link>
-            <Link to="/UserProfile">
-              <i className="fa fa-users"></i>
-              <span className="sbl-09__txt">My Profile</span>
+            <Link to="/UserProfile" className={linkClass}>
+              <i className={`fa fa-users ${iconClass}`}></i>
+              <span className={labelTextClass}>My Profile</span>
             </Link>
-            <Link to="/UsersAnnouncements">
-              <i className="fa fa-bell"></i>
-              <span className="sbl-09__txt">Announcements</span>
+            <Link to="/UsersAnnouncements" className={linkClass}>
+              <i className={`fa fa-bell ${iconClass}`}></i>
+              <span className={labelTextClass}>Announcements</span>
             </Link>
           </>
         )}
 
         {role === 0 && (
           <>
-            <Link to="/AdminDashboard">
-              <i className="fa fa-dashboard"></i>
-              <span className="sbl-09__txt">Dashboard</span>
+            <Link to="/AdminDashboard" className={linkClass}>
+              <i className={`fa fa-dashboard ${iconClass}`}></i>
+              <span className={labelTextClass}>Dashboard</span>
             </Link>
-            <Link to="/BooksRequests">
-              <i className="fa fa-book"></i>
-              <span className="sbl-09__txt">Books Requests</span>
+            <Link to="/BooksRequests" className={linkClass}>
+              <i className={`fa fa-book ${iconClass}`}></i>
+              <span className={labelTextClass}>Books Requests</span>
             </Link>
-            <Link to="/ManageUsers">
-              <i className="fa fa-users"></i>
-              <span className="sbl-09__txt">Manage users</span>
+            <Link to="/ManageUsers" className={linkClass}>
+              <i className={`fa fa-users ${iconClass}`}></i>
+              <span className={labelTextClass}>Manage users</span>
             </Link>
-            <Link to="/AdminAnnouncements">
-              <i className="fa fa-bell"></i>
-              <span className="sbl-09__txt">Announcements</span>
+            <Link to="/AdminAnnouncements" className={linkClass}>
+              <i className={`fa fa-bell ${iconClass}`}></i>
+              <span className={labelTextClass}>Announcements</span>
             </Link>
           </>
         )}
 
-        <Link to="/AboutUs">
-          <i className="fa fa-info-circle"></i>
-          <span className="sbl-09__txt">About us</span>
+        <Link to="/AboutUs" className={linkClass}>
+          <i className={`fa fa-info-circle ${iconClass}`}></i>
+          <span className={labelTextClass}>About us</span>
         </Link>
-        <footer className="sbl-09__logout">
-          <Link to="/Login" onClick={handleLogout}>
-            <i className="fa fa-sign-out"></i>
-            <span className="sbl-09__txt">Logout</span>
+
+        <footer className="mt-auto">
+          <Link to="/Login" onClick={handleLogout} className={linkClass}>
+            <i className={`fa fa-sign-out ${iconClass}`}></i>
+            <span className={labelTextClass}>Logout</span>
           </Link>
         </footer>
       </nav>

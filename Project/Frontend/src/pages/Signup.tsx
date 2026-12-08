@@ -1,5 +1,4 @@
 import { useState } from "react";
-import "../Signup.css";
 import Credentials from "../components/Credentials";
 import AuthInput from "../components/AuthInput";
 
@@ -190,7 +189,11 @@ export default function Signup() {
 
       {success && <p className="text-base text-blue-900">{success}</p>}
 
-      <button type="button" onClick={handleSignup} className="btn-Signup mt-2">
+      <button
+        type="button"
+        onClick={handleSignup}
+        className="mt-2 h-[40px] w-[200px] cursor-pointer rounded-[6px] border-none bg-[#1e3a5f] font-serif text-[16px] font-bold tracking-[0.5px] text-white transition-transform duration-300 hover:scale-105 active:translate-y-[5px]"
+      >
         Create Account
       </button>
     </Credentials>

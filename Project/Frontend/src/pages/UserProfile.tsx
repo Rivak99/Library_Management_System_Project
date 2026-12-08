@@ -106,7 +106,7 @@ export default function MyProfile() {
     .toUpperCase();
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen text-slate-900">
       <section className="sbl-09">
         <Nav />
       </section>
@@ -114,10 +114,10 @@ export default function MyProfile() {
       <main className="w-full max-w-5xl flex-1 px-4 py-6 font-sans sm:px-8 sm:py-8">
         <header className="mb-7 border-b border-blue-100 pb-5">
           <div className="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-800" />
             Account Settings
           </div>
-          <h1 className="mt-2.5 bg-gradient-to-r from-slate-900 via-blue-800 to-blue-600 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
+          <h1 className="mt-2.5 bg-blue-900 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
             Hello{displayName ? `, ${displayName}` : ""}
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
@@ -127,7 +127,7 @@ export default function MyProfile() {
         </header>
 
         <section className="w-full max-w-xl overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-sm">
-          <div className="flex items-center gap-4 border-b border-blue-500/20 bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 px-6 py-5 text-white">
+          <div className="flex items-center gap-4 border-b border-blue-500/20 bg-blue-900 px-6 py-5 text-white">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/15 text-base font-bold text-white shadow-xs">
               {avatarInitial}
             </div>
@@ -227,7 +227,7 @@ export default function MyProfile() {
               <button
                 type="button"
                 onClick={handleUpdateProfile}
-                className="h-11 min-w-[190px] cursor-pointer rounded-xl bg-blue-600 px-7 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 active:scale-[0.99]"
+                className="h-11 min-w-[190px] cursor-pointer rounded-xl bg-blue-900 px-7 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 active:scale-[0.99]"
               >
                 Update Profile
               </button>

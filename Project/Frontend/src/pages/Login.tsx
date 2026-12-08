@@ -1,7 +1,6 @@
 import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../Context";
-import "../Login.css";
 import Credentials from "../components/Credentials";
 import AuthInput from "../components/AuthInput";
 
@@ -120,7 +119,11 @@ export default function Login() {
         error={passwordError}
       />
 
-      <button type="button" className="button-Login" onClick={handleLogin}>
+      <button
+        type="button"
+        onClick={handleLogin}
+        className="h-[35px] w-[100px] cursor-pointer rounded-[6px] border-none bg-[#182d47] font-serif text-[16px] font-bold tracking-[0.5px] text-white transition-transform duration-300 hover:scale-110 active:translate-y-[5px]"
+      >
         Login
       </button>
     </Credentials>

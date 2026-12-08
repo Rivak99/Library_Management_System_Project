@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import "../index.css";
+
 import Nav from "../components/Nav";
 
 const API_BASE = "http://localhost:4000/api/auth";
@@ -85,7 +85,7 @@ function Modal({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14233b]/55 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
     >
@@ -330,7 +330,7 @@ export default function ManageUsers() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#f4f6f9] text-[#1e293b]">
+    <div className="flex min-h-screen text-[#1e293b]">
       <section className="sbl-09">
         <Nav />
       </section>
@@ -351,7 +351,7 @@ export default function ManageUsers() {
 
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <span className="rounded-full border border-[#dce3ed] bg-white px-4 py-1.5 font-medium text-[#2c4b7c] shadow-2xs">
-                Total Users:{" "}
+                Total Users :{" "}
                 <strong className="font-bold text-[#1e293b]">
                   {users.length}
                 </strong>
@@ -368,7 +368,6 @@ export default function ManageUsers() {
             </div>
           </div>
 
-          {/* Page-level error */}
           {pageError && (
             <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
               <span>{pageError}</span>
@@ -696,27 +695,12 @@ export default function ManageUsers() {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2.5 border-t border-slate-100 pt-4">
-              <button
-                type="button"
-                onClick={closeFormModal}
-                disabled={submitting}
-                className="rounded-lg border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-              >
-                Cancel
-              </button>
+            <div className="mt-6 flex justify-center gap-2.5 border-t border-slate-100 pt-4">
               <button
                 type="submit"
-                disabled={submitting}
                 className="rounded-lg bg-[#2c4b7c] px-4 py-2 text-sm font-medium text-white hover:bg-[#223b62] disabled:opacity-60"
               >
-                {submitting
-                  ? formMode === "edit"
-                    ? "Saving..."
-                    : "Creating..."
-                  : formMode === "edit"
-                    ? "Save Changes"
-                    : "Create User"}
+                Create user
               </button>
             </div>
           </form>
