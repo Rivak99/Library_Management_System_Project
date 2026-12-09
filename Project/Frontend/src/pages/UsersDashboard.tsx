@@ -11,11 +11,21 @@ export interface BookItem {
   genre: string;
   cover: string | null;
   available_copies: number;
+  total_copies?: number;
 }
 
 export interface GenreItem {
   id: number;
   type: string;
+}
+
+interface BookActionResponse {
+  message?: string;
+  book?: BookItem;
+}
+
+interface PendingRequestsResponse {
+  bookIds?: number[];
 }
 
 function resolveCoverUrl(cover?: string | null): string | undefined {
@@ -36,6 +46,13 @@ export default function UsersDashboard() {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [selectedGenre, setSelectedGenre] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string>("");
+
+  const [requestedBookIds, setRequestedBookIds] = useState<number[]>([]);
+  const [submittingBookId, setSubmittingBookId] = useState<number | null>(null);
+  const [requestError, setRequestError] = useState<{
+    bookId: number;
+    message: string;
+  } | null>(null);
 
   async function loadGenres(): Promise<void> {
     try {
@@ -79,13 +96,102 @@ export default function UsersDashboard() {
     }
   }
 
+  async function loadPendingRequests(): Promise<void> {
+    try {
+      const response = await fetch(
+        `${API_BASE}/api/auth/books/request/pending`,
+        {
+          credentials: "include",
+        },
+      );
+      if (!response.ok) return;
+
+      const data = (await response.json()) as PendingRequestsResponse;
+      if (Array.isArray(data.bookIds)) {
+        setRequestedBookIds(data.bookIds.map((id) => Number(id)));
+      }
+    } catch (err) {
+      console.error("Failed to load pending requests:", err);
+    }
+  }
+
   useEffect(() => {
     loadGenres();
     loadBooks();
+    loadPendingRequests();
   }, []);
 
   async function handleRequestBook(book: BookItem): Promise<void> {
-    // Borrow request logic will be added later
+    if (submittingBookId === book.id) return;
+
+    setRequestError(null);
+    const isAlreadyRequested = requestedBookIds.includes(book.id);
+    const endpoint = isAlreadyRequested
+      ? `${API_BASE}/api/auth/books/request/cancel`
+      : `${API_BASE}/api/auth/books/request`;
+
+    try {
+      setSubmittingBookId(book.id);
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ bookId: book.id }),
+      });
+
+      const data = (await response.json()) as BookActionResponse;
+      console.log("Book request action response:", response.status, data);
+
+      if (!response.ok) {
+        if (response.status === 409) {
+          setRequestedBookIds((prev) =>
+            prev.includes(book.id) ? prev : [...prev, book.id],
+          );
+        }
+        setRequestError({
+          bookId: book.id,
+          message:
+            data?.message ||
+            (isAlreadyRequested
+              ? "Failed to cancel book request."
+              : "Failed to send book request."),
+        });
+        return;
+      }
+
+      if (data.book) {
+        setBooks((prev) =>
+          prev.map((item) =>
+            item.id === book.id
+              ? {
+                  ...item,
+                  available_copies: Number(data.book!.available_copies),
+                  total_copies: data.book!.total_copies,
+                }
+              : item,
+          ),
+        );
+      }
+
+      setRequestedBookIds((prev) =>
+        isAlreadyRequested
+          ? prev.filter((id) => id !== book.id)
+          : prev.includes(book.id)
+            ? prev
+            : [...prev, book.id],
+      );
+    } catch (err) {
+      console.error("Error updating book request:", err);
+      setRequestError({
+        bookId: book.id,
+        message: "Unable to complete request right now. Please try again.",
+      });
+    } finally {
+      setSubmittingBookId(null);
+    }
   }
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -173,6 +279,11 @@ export default function UsersDashboard() {
           <section aria-label="Books list" className="flex flex-col gap-4">
             {filteredBooks.map((book) => {
               const coverSrc = resolveCoverUrl(book.cover);
+              const isRequested = requestedBookIds.includes(book.id);
+              const isSubmitting = submittingBookId === book.id;
+              const isOutOfStock = Number(book.available_copies) <= 0;
+              const itemError =
+                requestError?.bookId === book.id ? requestError.message : "";
 
               return (
                 <article
@@ -200,12 +311,14 @@ export default function UsersDashboard() {
                           {book.genre}
                         </span>
                         <span
-                          className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold 
-                          
-                            bg-emerald-50 text-emerald-700"
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            isOutOfStock
+                              ? "bg-rose-50 text-rose-700"
+                              : "bg-emerald-50 text-emerald-700"
+                          }`}
                         >
                           Available quantity :{" "}
-                          {Number(book.available_copies) > 0
+                          {!isOutOfStock
                             ? book.available_copies
                             : "Out of stock"}
                         </span>
@@ -226,14 +339,31 @@ export default function UsersDashboard() {
                     </div>
                   </div>
 
-                  <div className="w-full shrink-0 sm:w-auto">
+                  <div className="flex w-full shrink-0 flex-col items-end sm:w-auto">
                     <button
                       type="button"
+                      disabled={isSubmitting || (!isRequested && isOutOfStock)}
                       onClick={() => handleRequestBook(book)}
-                      className="w-full cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto"
+                      className={`w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto ${
+                        isRequested
+                          ? "bg-red-600 hover:bg-red-700"
+                          : "bg-blue-600 hover:bg-blue-700"
+                      }`}
                     >
-                      Request Book
+                      {isSubmitting
+                        ? "Sending..."
+                        : isRequested
+                          ? "Cancel Request"
+                          : isOutOfStock
+                            ? "Out of Stock"
+                            : "Request Book"}
                     </button>
+
+                    {itemError && (
+                      <p className="mt-1.5 text-xs font-medium text-red-600">
+                        {itemError}
+                      </p>
+                    )}
                   </div>
                 </article>
               );

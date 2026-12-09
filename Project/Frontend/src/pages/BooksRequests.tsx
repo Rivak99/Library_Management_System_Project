@@ -18,7 +18,7 @@ export interface BookRequestItem {
   borrow_date?: string | null;
   due_date?: string | null;
   return_date?: string | null;
-  status: "not borrowed yet" | "pending" | "approved" | "returned" | "overdue";
+  status: "pending" | "approved" | "returned" | "overdue";
 }
 
 function resolveCoverUrl(cover?: string | null): string | undefined {
@@ -220,7 +220,7 @@ export default function BooksRequests() {
               >
                 <option value="">All Statuses</option>
                 <option value="pending">pending</option>
-                <option value="not borrowed yet">not borrowed yet</option>
+
                 <option value="approved">approved</option>
                 <option value="returned">returned</option>
                 <option value="overdue">overdue</option>

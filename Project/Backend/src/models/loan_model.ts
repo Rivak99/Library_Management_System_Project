@@ -1,6 +1,6 @@
 import pool from "../database/database.config.js";
 import type { RowDataPacket, ResultSetHeader } from "mysql2";
-import type { loansType } from "../types/book_types.js";
+import type { loansType, bookType } from "../types/book_types.js";
 
 class LoanModel {
   public static async getLoans(): Promise<loansType[]> {
@@ -48,6 +48,121 @@ class LoanModel {
     );
 
     return rows as loansType[];
+  }
+  // Request a book
+  public static async getPendingBookIdsByUserId(
+    userId: number,
+  ): Promise<number[]> {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `
+      SELECT book_id
+      FROM loans
+      WHERE user_id = ?
+        AND status = 'pending'
+      `,
+      [userId],
+    );
+
+    return rows.map((row) => Number(row.book_id));
+  }
+
+  public static async requestBook(
+    userId: number,
+    bookId: number,
+  ): Promise<bookType | null | "duplicate"> {
+    const [existingRows] = await pool.query<RowDataPacket[]>(
+      `
+      SELECT id
+      FROM loans
+      WHERE user_id = ?
+        AND book_id = ?
+        AND status = 'pending'
+      LIMIT 1
+      `,
+      [userId, bookId],
+    );
+
+    if (existingRows.length > 0) {
+      return "duplicate";
+    }
+
+    const [books] = await pool.query<RowDataPacket[]>(
+      `
+      SELECT *
+      FROM books
+      WHERE id = ?
+        AND available_copies > 0
+        AND total_copies > 0
+      `,
+      [bookId],
+    );
+
+    if (books.length === 0) {
+      return null;
+    }
+
+    await pool.query<ResultSetHeader>(
+      `
+      INSERT INTO loans (user_id, book_id, request_date, status)
+      VALUES (?, ?, NOW(), 'pending')
+      `,
+      [userId, bookId],
+    );
+
+    await pool.query<ResultSetHeader>(
+      `
+      UPDATE books
+      SET
+        available_copies = available_copies - 1
+        
+      WHERE id = ?
+      `,
+      [bookId],
+    );
+
+    const [updatedRows] = await pool.query<RowDataPacket[]>(
+      `SELECT * FROM books WHERE id = ?`,
+      [bookId],
+    );
+
+    return (updatedRows as bookType[])[0] ?? null;
+  }
+
+  public static async cancelBook(
+    userId: number,
+    bookId: number,
+  ): Promise<bookType | null> {
+    const [deleted] = await pool.query<ResultSetHeader>(
+      `
+      DELETE FROM loans
+      WHERE user_id = ?
+        AND book_id = ?
+        AND status = 'pending'
+      `,
+      [userId, bookId],
+    );
+
+    if (deleted.affectedRows === 0) {
+      return null;
+    }
+
+    await pool.query<ResultSetHeader>(
+      `
+      UPDATE books
+      SET
+        available_copies = available_copies + 1
+       
+      WHERE id = ?
+      `,
+      [bookId],
+    );
+
+    const [updatedRows] = await pool.query<RowDataPacket[]>(
+      `SELECT * FROM books WHERE id = ?`,
+      [bookId],
+    );
+
+    return (updatedRows as bookType[])[0] ?? null;
   }
 }
 export default LoanModel;

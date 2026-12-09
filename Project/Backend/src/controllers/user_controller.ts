@@ -7,6 +7,7 @@ import type {
   loginDto,
 } from "../zod_validations/validate_login_and_create_account.js";
 import UserModel from "../models/user_model.js";
+
 class UserController {
   public static createAccount = async (
     req: Request,
@@ -101,6 +102,7 @@ class UserController {
       });
     }
   };
+
   public static logout = async (req: Request, res: Response): Promise<void> => {
     res.clearCookie("token", {
       httpOnly: true,
@@ -112,6 +114,7 @@ class UserController {
       message: "Logged out successfully",
     });
   };
+
   public static updateProfile = async (
     req: Request,
     res: Response,

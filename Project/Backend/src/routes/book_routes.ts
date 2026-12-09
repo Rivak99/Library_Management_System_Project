@@ -28,4 +28,11 @@ router.post("/AddGenre", authMiddleware, GenreController.addGenre);
 router.put("/UpdateGenre", authMiddleware, GenreController.updateGenre);
 router.delete("/DeleteGenre", authMiddleware, GenreController.deleteGenre);
 router.get("/BooksRequests", authMiddleware, LoanController.getLoans);
+router.get(
+  "/request/pending",
+  authMiddleware,
+  LoanController.getPendingBookIds,
+);
+router.post("/request", authMiddleware, LoanController.requestBook);
+router.post("/request/cancel", authMiddleware, LoanController.cancelBook);
 export default router;
