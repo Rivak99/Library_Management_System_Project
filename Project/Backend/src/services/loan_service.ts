@@ -130,6 +130,26 @@ class LoanService {
       throw new Error("Unable to cancel loan approval.");
     }
   }
+
+  //return loan
+  public static returnLoan(loanId: number): Promise<loansType | 400 | 404> {
+    if (!loanId || Number.isNaN(loanId) || loanId <= 0) {
+      return Promise.resolve(400);
+    }
+
+    return LoanModel.returnLoan(loanId)
+      .then((updatedLoan) => {
+        if (!updatedLoan) {
+          return 404 as const;
+        }
+
+        return updatedLoan;
+      })
+      .catch((error) => {
+        console.error("Error returning loan:", error);
+        throw new Error("Unable to return loan.");
+      });
+  }
 }
 
 export default LoanService;

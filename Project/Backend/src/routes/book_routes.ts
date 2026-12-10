@@ -37,5 +37,6 @@ router.post("/request", authMiddleware, LoanController.requestBook);
 router.post("/request/cancel", authMiddleware, LoanController.cancelBook);
 router.post("/approve", authMiddleware, LoanController.approveLoan);
 router.post("/approve/cancel", authMiddleware, LoanController.cancelApproval);
+router.post("/returnLoan", authMiddleware, LoanController.returnLoan);
 
 export default router;

@@ -254,7 +254,7 @@ export default function BooksRequests() {
     setRowError(null);
     setReturningKey(itemKey);
 
-    fetch(`${API_BASE}/api/auth/books/return`, {
+    fetch(`${API_BASE}/api/auth/books/returnLoan`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -277,7 +277,10 @@ export default function BooksRequests() {
           return;
         }
 
-        const updatedStatus = data?.loan?.status ?? "returned";
+        const updatedLoan = data?.loan;
+        const updatedStatus = updatedLoan?.status ?? "returned";
+        const updatedReturnDate = updatedLoan?.return_date ?? null;
+
         setRequests((prev) =>
           prev.map((row, idx) => {
             const rowKey = row.loan_id ?? row.id ?? idx;
@@ -285,6 +288,7 @@ export default function BooksRequests() {
             return {
               ...row,
               status: updatedStatus,
+              return_date: updatedReturnDate ?? row.return_date,
             };
           }),
         );
@@ -425,6 +429,8 @@ export default function BooksRequests() {
                 .toLowerCase();
               const isPending = normalizedStatus === "pending";
               const isApproved = normalizedStatus === "approved";
+              const isOverdue = normalizedStatus === "overdue";
+              const canReturn = isApproved || isOverdue;
               const isSubmitting = submittingKey === itemKey;
               const isReturning = returningKey === itemKey;
               const isBusy = isSubmitting || isReturning;
@@ -498,27 +504,31 @@ export default function BooksRequests() {
                     </div>
                   </div>
 
-                  {(isPending || isApproved) && (
+                  {(isPending || canReturn) && (
                     <div className="flex w-full shrink-0 flex-col items-stretch sm:w-auto sm:items-end">
                       <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => handleToggleApproval(reqItem, itemKey)}
-                          className={`w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto ${
-                            isApproved
-                              ? "bg-rose-600 hover:bg-rose-700"
-                              : "bg-blue-600 hover:bg-blue-700"
-                          }`}
-                        >
-                          {isSubmitting
-                            ? "Saving..."
-                            : isApproved
-                              ? "Cancel Approval"
-                              : "Approve"}
-                        </button>
+                        {(isPending || isApproved) && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleToggleApproval(reqItem, itemKey)
+                            }
+                            className={`w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto ${
+                              isApproved
+                                ? "bg-rose-600 hover:bg-rose-700"
+                                : "bg-blue-600 hover:bg-blue-700"
+                            }`}
+                          >
+                            {isSubmitting
+                              ? "Saving..."
+                              : isApproved
+                                ? "Cancel Approval"
+                                : "Approve"}
+                          </button>
+                        )}
 
-                        {isApproved && (
+                        {canReturn && (
                           <button
                             type="button"
                             disabled={isBusy}

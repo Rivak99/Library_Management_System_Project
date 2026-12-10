@@ -235,5 +235,75 @@ class LoanModel {
 
     return (updatedRows as loansType[])[0] ?? null;
   }
+  //return loan
+
+  // Return book + update account status if no overdue loans remain
+  public static async returnLoan(loanId: number): Promise<loansType | null> {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `
+      SELECT *
+      FROM loans
+      WHERE id = ?
+        AND status IN ('approved', 'overdue')
+      LIMIT 1
+      `,
+      [loanId],
+    );
+
+    const loan = (rows as loansType[])[0];
+    if (!loan) {
+      return null;
+    }
+
+    await pool.query<ResultSetHeader>(
+      `
+      UPDATE loans
+      SET status = 'returned',
+          return_date = NOW()
+      WHERE id = ?
+        AND status IN ('approved', 'overdue')
+      `,
+      [loanId],
+    );
+
+    await pool.query<ResultSetHeader>(
+      `
+      UPDATE books
+      SET
+        available_copies = available_copies + 1
+      WHERE id = ?
+      `,
+      [loan.book_id],
+    );
+
+    const [remainingOverdue] = await pool.query<RowDataPacket[]>(
+      `
+      SELECT id
+      FROM loans
+      WHERE user_id = ?
+        AND status = 'overdue'
+      LIMIT 1
+      `,
+      [loan.user_id],
+    );
+
+    if (remainingOverdue.length === 0) {
+      await pool.query<ResultSetHeader>(
+        `
+        UPDATE users
+        SET account_status = 'active'
+        WHERE id = ?
+        `,
+        [loan.user_id],
+      );
+    }
+
+    const [updatedRows] = await pool.query<RowDataPacket[]>(
+      `SELECT * FROM loans WHERE id = ? LIMIT 1`,
+      [loanId],
+    );
+
+    return (updatedRows as loansType[])[0] ?? null;
+  }
 }
 export default LoanModel;
