@@ -218,15 +218,6 @@ export default function Borrowed_books() {
                       </div>
                     </div>
                   </div>
-
-                  <div className="w-full shrink-0 sm:w-auto">
-                    <button
-                      type="button"
-                      className="w-full cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto"
-                    >
-                      Return Book
-                    </button>
-                  </div>
                 </article>
               );
             })}

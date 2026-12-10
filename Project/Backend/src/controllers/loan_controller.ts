@@ -56,7 +56,7 @@ class LoanController {
       res.status(500).json({ message: "Server error" });
     }
   }
-
+  // request and cancel
   public static async requestBook(req: Request, res: Response): Promise<void> {
     try {
       const userId = Number((req as any).user?.id);
@@ -82,7 +82,7 @@ class LoanController {
 
       if (result === 409) {
         res.status(409).json({
-          message: "You already have a pending request for this book",
+          message: "You already have a copie or a pending request of this book",
         });
         return;
       }
@@ -123,6 +123,72 @@ class LoanController {
         message: "Book request cancelled and copies restored",
         userId,
         book: result,
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Server error" });
+    }
+  }
+  // approve and cancel
+
+  public static async approveLoan(req: Request, res: Response): Promise<void> {
+    try {
+      const userId = Number((req as any).user?.id);
+      if (!userId) {
+        res.status(401).json({ message: "Unauthorized" });
+        return;
+      }
+
+      const loanId = Number(req.body?.loanId);
+      const result = await LoanService.approveLoan(loanId);
+
+      if (result === 400) {
+        res.status(400).json({ message: "Invalid loan ID" });
+        return;
+      }
+
+      if (result === 404) {
+        res.status(404).json({ message: "Pending loan not found" });
+        return;
+      }
+
+      res.status(200).json({
+        message: "Loan approved",
+        loan: result,
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Server error" });
+    }
+  }
+
+  public static async cancelApproval(
+    req: Request,
+    res: Response,
+  ): Promise<void> {
+    try {
+      const userId = Number((req as any).user?.id);
+      if (!userId) {
+        res.status(401).json({ message: "Unauthorized" });
+        return;
+      }
+
+      const loanId = Number(req.body?.loanId);
+      const result = await LoanService.cancelApproval(loanId);
+
+      if (result === 400) {
+        res.status(400).json({ message: "Invalid loan ID" });
+        return;
+      }
+
+      if (result === 404) {
+        res.status(404).json({ message: "Approved loan not found" });
+        return;
+      }
+
+      res.status(200).json({
+        message: "Approval cancelled, loan set to pending",
+        loan: result,
       });
     } catch (error) {
       console.error(error);

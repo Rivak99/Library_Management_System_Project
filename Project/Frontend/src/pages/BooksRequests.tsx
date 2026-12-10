@@ -95,52 +95,147 @@ function getStatusBadgeClasses(status: string): string {
   }
 }
 
+function getLoanId(reqItem: BookRequestItem): number | null {
+  const rawId = reqItem.loan_id ?? reqItem.id;
+  const numId = Number(rawId);
+  return numId && !Number.isNaN(numId) && numId > 0 ? numId : null;
+}
+
 export default function BooksRequests() {
   const [requests, setRequests] = useState<BookRequestItem[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [selectedStatus, setSelectedStatus] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string>("");
+  const [submittingKey, setSubmittingKey] = useState<string | number | null>(
+    null,
+  );
+  const [rowError, setRowError] = useState<{
+    key: string | number;
+    message: string;
+  } | null>(null);
 
-  async function loadBookRequests(): Promise<void> {
+  function loadBookRequests(): void {
     setErrorMsg("");
 
-    try {
-      const response = await fetch(`${API_BASE}/api/auth/books/BooksRequests`, {
-        credentials: "include",
+    fetch(`${API_BASE}/api/auth/books/BooksRequests`, {
+      credentials: "include",
+    })
+      .then((response) =>
+        response
+          .json()
+          .catch(() => ({}))
+          .then((data) => ({ response, data })),
+      )
+      .then(({ response, data }) => {
+        if (response.status === 404) {
+          setRequests([]);
+          setErrorMsg(
+            !Array.isArray(data) && data?.message
+              ? data.message
+              : "No book requests found.",
+          );
+          return;
+        }
+
+        if (!response.ok) {
+          setErrorMsg(
+            !Array.isArray(data) && data?.message
+              ? data.message
+              : `Failed to load book requests (status ${response.status}).`,
+          );
+          return;
+        }
+
+        setRequests(Array.isArray(data) ? data : []);
+      })
+      .catch((err) => {
+        console.error("Error loading book requests:", err);
+        setErrorMsg(
+          "Unable to load book requests right now. Please try again.",
+        );
       });
-      const data = (await response.json()) as
-        | BookRequestItem[]
-        | { message?: string };
-
-      if (response.status === 404) {
-        setRequests([]);
-        setErrorMsg(
-          !Array.isArray(data) && data?.message
-            ? data.message
-            : "No book requests found.",
-        );
-        return;
-      }
-
-      if (!response.ok) {
-        setErrorMsg(
-          !Array.isArray(data) && data?.message
-            ? data.message
-            : `Failed to load book requests (status ${response.status}).`,
-        );
-        return;
-      }
-
-      setRequests(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error("Error loading book requests:", err);
-      setErrorMsg("Unable to load book requests right now. Please try again.");
-    }
   }
 
   useEffect(() => {
-    void loadBookRequests();
+    loadBookRequests();
   }, []);
+
+  const handleToggleApproval = (
+    reqItem: BookRequestItem,
+    itemKey: string | number,
+  ): void => {
+    const loanId = getLoanId(reqItem);
+    if (!loanId) {
+      setRowError({ key: itemKey, message: "Missing loan ID." });
+      return;
+    }
+    if (submittingKey === itemKey) return;
+
+    const normalizedStatus = String(reqItem.status ?? "")
+      .trim()
+      .toLowerCase();
+    const isApproved = normalizedStatus === "approved";
+    const endpoint = isApproved
+      ? `${API_BASE}/api/auth/books/approve/cancel`
+      : `${API_BASE}/api/auth/books/approve`;
+
+    setRowError(null);
+    setSubmittingKey(itemKey);
+
+    fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ loanId }),
+    })
+      .then((res) =>
+        res
+          .json()
+          .catch(() => ({}))
+          .then((data) => ({ ok: res.ok, data })),
+      )
+      .then(({ ok, data }) => {
+        if (!ok) {
+          setRowError({
+            key: itemKey,
+            message:
+              data?.message ||
+              (isApproved
+                ? "Failed to cancel approval."
+                : "Failed to approve request."),
+          });
+          return;
+        }
+
+        const updatedLoan = data?.loan;
+        if (updatedLoan?.status) {
+          setRequests((prev) =>
+            prev.map((row, idx) => {
+              const rowKey = row.loan_id ?? row.id ?? idx;
+              if (rowKey !== itemKey) return row;
+              return {
+                ...row,
+                status: updatedLoan.status,
+              };
+            }),
+          );
+        } else {
+          loadBookRequests();
+        }
+      })
+      .catch((err) => {
+        console.error("Error updating loan approval:", err);
+        setRowError({
+          key: itemKey,
+          message: "Unable to complete action right now. Please try again.",
+        });
+      })
+      .finally(() => {
+        setSubmittingKey(null);
+      });
+  };
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
   const normalizedStatusFilter = selectedStatus.trim().toLowerCase();
@@ -165,7 +260,7 @@ export default function BooksRequests() {
   const hasActiveFilters = Boolean(normalizedSearch || normalizedStatusFilter);
 
   return (
-    <div className="flex min-h-screen  text-slate-900">
+    <div className="flex min-h-screen text-slate-900">
       <section className="sbl-09">
         <Nav />
       </section>
@@ -220,7 +315,6 @@ export default function BooksRequests() {
               >
                 <option value="">All Statuses</option>
                 <option value="pending">pending</option>
-
                 <option value="approved">approved</option>
                 <option value="returned">returned</option>
                 <option value="overdue">overdue</option>
@@ -262,10 +356,14 @@ export default function BooksRequests() {
               const coverSrc = resolveCoverUrl(reqItem.cover);
               const itemKey = reqItem.loan_id ?? reqItem.id ?? index;
               const titleText = reqItem.title ?? `Book #${reqItem.book_id}`;
-              const isPending =
-                String(reqItem.status ?? "")
-                  .trim()
-                  .toLowerCase() === "pending";
+              const normalizedStatus = String(reqItem.status ?? "")
+                .trim()
+                .toLowerCase();
+              const isPending = normalizedStatus === "pending";
+              const isApproved = normalizedStatus === "approved";
+              const isSubmitting = submittingKey === itemKey;
+              const itemError =
+                rowError?.key === itemKey ? rowError.message : "";
 
               return (
                 <article
@@ -334,14 +432,30 @@ export default function BooksRequests() {
                     </div>
                   </div>
 
-                  {isPending && (
-                    <div className="w-full shrink-0 sm:w-auto">
+                  {(isPending || isApproved) && (
+                    <div className="flex w-full shrink-0 flex-col items-stretch sm:w-auto sm:items-end">
                       <button
                         type="button"
-                        className="w-full cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto"
+                        disabled={isSubmitting}
+                        onClick={() => handleToggleApproval(reqItem, itemKey)}
+                        className={`w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto ${
+                          isApproved
+                            ? "bg-rose-600 hover:bg-rose-700"
+                            : "bg-blue-600 hover:bg-blue-700"
+                        }`}
                       >
-                        Approve
+                        {isSubmitting
+                          ? "Saving..."
+                          : isApproved
+                            ? "Cancel Approval"
+                            : "Approve"}
                       </button>
+
+                      {itemError && (
+                        <p className="mt-1.5 text-xs font-medium text-rose-600">
+                          {itemError}
+                        </p>
+                      )}
                     </div>
                   )}
                 </article>

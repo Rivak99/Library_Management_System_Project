@@ -65,7 +65,7 @@ class LoanModel {
 
     return rows.map((row) => Number(row.book_id));
   }
-
+  // request book + cancel request
   public static async requestBook(
     userId: number,
     bookId: number,
@@ -76,8 +76,7 @@ class LoanModel {
       FROM loans
       WHERE user_id = ?
         AND book_id = ?
-        AND status = 'pending'
-      LIMIT 1
+        AND status IN ('pending', 'approved')
       `,
       [userId, bookId],
     );
@@ -163,6 +162,78 @@ class LoanModel {
     );
 
     return (updatedRows as bookType[])[0] ?? null;
+  }
+
+  // Approve request + cancel approve
+
+  public static async approveLoan(loanId: number): Promise<loansType | null> {
+    const [existingRows] = await pool.query<RowDataPacket[]>(
+      `
+      SELECT id
+      FROM loans
+      WHERE id = ?
+        AND status = 'pending'
+      LIMIT 1
+      `,
+      [loanId],
+    );
+
+    if (existingRows.length === 0) {
+      return null;
+    }
+
+    await pool.query<ResultSetHeader>(
+      `
+      UPDATE loans
+      SET status = 'approved'
+      WHERE id = ?
+        AND status = 'pending'
+      `,
+      [loanId],
+    );
+
+    const [updatedRows] = await pool.query<RowDataPacket[]>(
+      `SELECT * FROM loans WHERE id = ? LIMIT 1`,
+      [loanId],
+    );
+
+    return (updatedRows as loansType[])[0] ?? null;
+  }
+
+  public static async cancelApproval(
+    loanId: number,
+  ): Promise<loansType | null> {
+    const [existingRows] = await pool.query<RowDataPacket[]>(
+      `
+      SELECT id
+      FROM loans
+      WHERE id = ?
+        AND status = 'approved'
+      LIMIT 1
+      `,
+      [loanId],
+    );
+
+    if (existingRows.length === 0) {
+      return null;
+    }
+
+    await pool.query<ResultSetHeader>(
+      `
+      UPDATE loans
+      SET status = 'pending'
+      WHERE id = ?
+        AND status = 'approved'
+      `,
+      [loanId],
+    );
+
+    const [updatedRows] = await pool.query<RowDataPacket[]>(
+      `SELECT * FROM loans WHERE id = ? LIMIT 1`,
+      [loanId],
+    );
+
+    return (updatedRows as loansType[])[0] ?? null;
   }
 }
 export default LoanModel;

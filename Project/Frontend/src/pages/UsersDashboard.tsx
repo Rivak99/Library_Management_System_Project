@@ -146,18 +146,17 @@ export default function UsersDashboard() {
       console.log("Book request action response:", response.status, data);
 
       if (!response.ok) {
-        if (response.status === 409) {
-          setRequestedBookIds((prev) =>
-            prev.includes(book.id) ? prev : [...prev, book.id],
-          );
-        }
+        const message =
+          response.status === 409
+            ? data?.message || "u can borrow this book one time or one copy"
+            : data?.message ||
+              (isAlreadyRequested
+                ? "Failed to cancel book request."
+                : "Failed to send book request.");
+
         setRequestError({
           bookId: book.id,
-          message:
-            data?.message ||
-            (isAlreadyRequested
-              ? "Failed to cancel book request."
-              : "Failed to send book request."),
+          message,
         });
         return;
       }

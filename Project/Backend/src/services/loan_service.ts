@@ -43,7 +43,7 @@ class LoanService {
       throw new Error("Unable to load pending book requests.");
     }
   }
-
+  // request and cancel
   public static async requestBook(
     userId: number,
     bookId: number,
@@ -86,6 +86,48 @@ class LoanService {
     } catch (error) {
       console.error("Error:", error);
       throw new Error("Unable to cancel book request.");
+    }
+  }
+
+  // approve and cancel
+
+  public static async approveLoan(
+    loanId: number,
+  ): Promise<loansType | 400 | 404> {
+    if (!loanId || Number.isNaN(loanId) || loanId <= 0) {
+      return 400;
+    }
+
+    try {
+      const approved = await LoanModel.approveLoan(loanId);
+      if (!approved) {
+        return 404;
+      }
+
+      return approved;
+    } catch (error) {
+      console.error("Error:", error);
+      throw new Error("Unable to approve loan request.");
+    }
+  }
+
+  public static async cancelApproval(
+    loanId: number,
+  ): Promise<loansType | 400 | 404> {
+    if (!loanId || Number.isNaN(loanId) || loanId <= 0) {
+      return 400;
+    }
+
+    try {
+      const reverted = await LoanModel.cancelApproval(loanId);
+      if (!reverted) {
+        return 404;
+      }
+
+      return reverted;
+    } catch (error) {
+      console.error("Error:", error);
+      throw new Error("Unable to cancel loan approval.");
     }
   }
 }
