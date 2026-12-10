@@ -109,6 +109,9 @@ export default function BooksRequests() {
   const [submittingKey, setSubmittingKey] = useState<string | number | null>(
     null,
   );
+  const [returningKey, setReturningKey] = useState<string | number | null>(
+    null,
+  );
   const [rowError, setRowError] = useState<{
     key: string | number;
     message: string;
@@ -169,7 +172,7 @@ export default function BooksRequests() {
       setRowError({ key: itemKey, message: "Missing loan ID." });
       return;
     }
-    if (submittingKey === itemKey) return;
+    if (submittingKey === itemKey || returningKey === itemKey) return;
 
     const normalizedStatus = String(reqItem.status ?? "")
       .trim()
@@ -234,6 +237,67 @@ export default function BooksRequests() {
       })
       .finally(() => {
         setSubmittingKey(null);
+      });
+  };
+
+  const handleReturnBook = (
+    reqItem: BookRequestItem,
+    itemKey: string | number,
+  ): void => {
+    const loanId = getLoanId(reqItem);
+    if (!loanId) {
+      setRowError({ key: itemKey, message: "Missing loan ID." });
+      return;
+    }
+    if (submittingKey === itemKey || returningKey === itemKey) return;
+
+    setRowError(null);
+    setReturningKey(itemKey);
+
+    fetch(`${API_BASE}/api/auth/books/return`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ loanId }),
+    })
+      .then((res) =>
+        res
+          .json()
+          .catch(() => ({}))
+          .then((data) => ({ ok: res.ok, data })),
+      )
+      .then(({ ok, data }) => {
+        if (!ok) {
+          setRowError({
+            key: itemKey,
+            message: data?.message || "Failed to mark book as returned.",
+          });
+          return;
+        }
+
+        const updatedStatus = data?.loan?.status ?? "returned";
+        setRequests((prev) =>
+          prev.map((row, idx) => {
+            const rowKey = row.loan_id ?? row.id ?? idx;
+            if (rowKey !== itemKey) return row;
+            return {
+              ...row,
+              status: updatedStatus,
+            };
+          }),
+        );
+      })
+      .catch((err) => {
+        console.error("Error returning book:", err);
+        setRowError({
+          key: itemKey,
+          message: "Unable to return book right now. Please try again.",
+        });
+      })
+      .finally(() => {
+        setReturningKey(null);
       });
   };
 
@@ -362,6 +426,8 @@ export default function BooksRequests() {
               const isPending = normalizedStatus === "pending";
               const isApproved = normalizedStatus === "approved";
               const isSubmitting = submittingKey === itemKey;
+              const isReturning = returningKey === itemKey;
+              const isBusy = isSubmitting || isReturning;
               const itemError =
                 rowError?.key === itemKey ? rowError.message : "";
 
@@ -434,22 +500,35 @@ export default function BooksRequests() {
 
                   {(isPending || isApproved) && (
                     <div className="flex w-full shrink-0 flex-col items-stretch sm:w-auto sm:items-end">
-                      <button
-                        type="button"
-                        disabled={isSubmitting}
-                        onClick={() => handleToggleApproval(reqItem, itemKey)}
-                        className={`w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto ${
-                          isApproved
-                            ? "bg-rose-600 hover:bg-rose-700"
-                            : "bg-blue-600 hover:bg-blue-700"
-                        }`}
-                      >
-                        {isSubmitting
-                          ? "Saving..."
-                          : isApproved
-                            ? "Cancel Approval"
-                            : "Approve"}
-                      </button>
+                      <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleToggleApproval(reqItem, itemKey)}
+                          className={`w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto ${
+                            isApproved
+                              ? "bg-rose-600 hover:bg-rose-700"
+                              : "bg-blue-600 hover:bg-blue-700"
+                          }`}
+                        >
+                          {isSubmitting
+                            ? "Saving..."
+                            : isApproved
+                              ? "Cancel Approval"
+                              : "Approve"}
+                        </button>
+
+                        {isApproved && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleReturnBook(reqItem, itemKey)}
+                            className="w-full cursor-pointer rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto"
+                          >
+                            {isReturning ? "Returning..." : "Return"}
+                          </button>
+                        )}
+                      </div>
 
                       {itemError && (
                         <p className="mt-1.5 text-xs font-medium text-rose-600">
