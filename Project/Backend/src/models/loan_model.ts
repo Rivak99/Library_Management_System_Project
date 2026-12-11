@@ -27,6 +27,13 @@ class LoanModel {
   }
 
   // Each user can see his borrowed books
+  // to try the overdue status
+  /* SET l.status = 'overdue',
+          l.due_date = IF(
+            l.borrow_date IS NOT NULL,
+           DATE_SUB(DATE_ADD(l.borrow_date, INTERVAL b.reading_days DAY), INTERVAL 10 DAY),
+            DATE_SUB(l.due_date, INTERVAL 10 DAY)
+          )*/
   public static async getBorrowedBooksByUserId(
     userId: number,
   ): Promise<loansType[]> {
@@ -35,17 +42,18 @@ class LoanModel {
       UPDATE loans l
       INNER JOIN books b ON l.book_id = b.id
       SET l.status = 'overdue',
-          l.due_date = CASE
-            WHEN l.borrow_date IS NOT NULL
-            THEN DATE_ADD(l.borrow_date, INTERVAL b.reading_days DAY)
-            ELSE l.due_date
-          END
+          l.due_date = IF(
+            l.borrow_date IS NOT NULL,
+           DATE_SUB(DATE_ADD(l.borrow_date, INTERVAL b.reading_days DAY), INTERVAL 10 DAY),
+            DATE_SUB(l.due_date, INTERVAL 10 DAY)
+          )
       WHERE l.user_id = ?
         AND l.status = 'approved'
-        AND (
-          (l.borrow_date IS NOT NULL AND DATE_ADD(l.borrow_date, INTERVAL b.reading_days DAY) < NOW())
-          OR (l.borrow_date IS NULL AND l.due_date < NOW())
-        )
+        AND IF(
+          l.borrow_date IS NOT NULL,
+          DATE_SUB(DATE_ADD(l.borrow_date, INTERVAL b.reading_days DAY), INTERVAL 10 DAY),
+          DATE_SUB(l.due_date, INTERVAL 10 DAY)
+        ) < NOW()
       `,
       [userId],
     );
