@@ -115,10 +115,38 @@ export default function UsersDashboard() {
     }
   }
 
+  async function syncCatalogAndPending(): Promise<void> {
+    await Promise.all([loadBooks(), loadPendingRequests()]);
+  }
+
   useEffect(() => {
     loadGenres();
-    loadBooks();
-    loadPendingRequests();
+    syncCatalogAndPending();
+
+    const handleWindowFocus = (): void => {
+      syncCatalogAndPending();
+    };
+
+    const handleVisibilityChange = (): void => {
+      if (document.visibilityState === "visible") {
+        syncCatalogAndPending();
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadPendingRequests();
+      }
+    }, 5000);
+
+    window.addEventListener("focus", handleWindowFocus);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", handleWindowFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, []);
 
   async function handleRequestBook(book: BookItem): Promise<void> {
@@ -146,6 +174,16 @@ export default function UsersDashboard() {
       console.log("Book request action response:", response.status, data);
 
       if (!response.ok) {
+        if (isAlreadyRequested && response.status === 404) {
+          await syncCatalogAndPending();
+          setRequestError({
+            bookId: book.id,
+            message:
+              "This request is no longer pending (it may have already been approved).",
+          });
+          return;
+        }
+
         const message =
           response.status === 409
             ? data?.message || "u can borrow this book one time or one copy"

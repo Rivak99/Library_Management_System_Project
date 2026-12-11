@@ -75,6 +75,21 @@ function getDueDateLabel(book: BorrowedBookItem): string {
   return "—";
 }
 
+function getStatusBadgeClasses(status: string): string {
+  switch (status.trim().toLowerCase()) {
+    case "pending":
+      return "bg-amber-50 text-amber-700";
+    case "approved":
+      return "bg-emerald-50 text-emerald-700";
+    case "returned":
+      return "bg-blue-50 text-blue-700";
+    case "overdue":
+      return "bg-rose-50 text-rose-700";
+    default:
+      return "bg-slate-100 text-slate-700";
+  }
+}
+
 export default function Borrowed_books() {
   const [borrowedBooks, setBorrowedBooks] = useState<BorrowedBookItem[]>([]);
   const [errorMsg, setErrorMsg] = useState<string>("");
@@ -120,6 +135,10 @@ export default function Borrowed_books() {
     loadBorrowedBooks();
   }, []);
 
+  const hasOverdueBooks = borrowedBooks.some(
+    (book) => String(book.status).trim().toLowerCase() === "overdue",
+  );
+
   return (
     <div className="flex min-h-screen  text-slate-900">
       <section className="sbl-09">
@@ -140,6 +159,13 @@ export default function Borrowed_books() {
             you are finished.
           </p>
         </header>
+
+        {hasOverdueBooks && (
+          <div className="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
+            One or more of your borrowed books are overdue. Your account is
+            suspended until all overdue books are returned.
+          </div>
+        )}
 
         {errorMsg && (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center">
@@ -188,7 +214,9 @@ export default function Borrowed_books() {
                         <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
                           {book.genre}
                         </span>
-                        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadgeClasses(book.status)}`}
+                        >
                           {book.status}
                         </span>
                       </div>

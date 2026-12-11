@@ -61,15 +61,13 @@ function getRequestDateLabel(reqItem: BookRequestItem): string {
   return parsed ? formatDdMmYyyy(parsed) : "—";
 }
 
-function getDueDateLabel(reqItem: BookRequestItem): string {
-  const baseRaw = reqItem.request_date ?? reqItem.borrow_date;
-  if (baseRaw && typeof reqItem.reading_days === "number") {
-    const base = parseDateSafe(baseRaw);
-    if (base) {
-      const due = new Date(base);
-      due.setDate(due.getDate() + reqItem.reading_days);
-      return formatDdMmYyyy(due);
-    }
+function getDueDateLabel(reqItem: BookRequestItem): string | null {
+  const normalizedStatus = String(reqItem.status ?? "")
+    .trim()
+    .toLowerCase();
+
+  if (normalizedStatus === "pending") {
+    return null;
   }
 
   if (reqItem.due_date) {
@@ -77,7 +75,16 @@ function getDueDateLabel(reqItem: BookRequestItem): string {
     if (parsed) return formatDdMmYyyy(parsed);
   }
 
-  return "—";
+  if (reqItem.borrow_date && typeof reqItem.reading_days === "number") {
+    const base = parseDateSafe(reqItem.borrow_date);
+    if (base) {
+      const due = new Date(base);
+      due.setDate(due.getDate() + reqItem.reading_days);
+      return formatDdMmYyyy(due);
+    }
+  }
+
+  return null;
 }
 
 function getStatusBadgeClasses(status: string): string {
@@ -218,9 +225,25 @@ export default function BooksRequests() {
             prev.map((row, idx) => {
               const rowKey = row.loan_id ?? row.id ?? idx;
               if (rowKey !== itemKey) return row;
+              const nextStatus = updatedLoan.status;
+              const nextBorrowDate =
+                nextStatus === "pending"
+                  ? null
+                  : updatedLoan.borrow_date !== undefined
+                    ? updatedLoan.borrow_date
+                    : row.borrow_date;
+              const nextDueDate =
+                nextStatus === "pending"
+                  ? null
+                  : updatedLoan.due_date !== undefined
+                    ? updatedLoan.due_date
+                    : row.due_date;
+
               return {
                 ...row,
-                status: updatedLoan.status,
+                status: nextStatus,
+                borrow_date: nextBorrowDate,
+                due_date: nextDueDate,
               };
             }),
           );
@@ -436,6 +459,7 @@ export default function BooksRequests() {
               const isBusy = isSubmitting || isReturning;
               const itemError =
                 rowError?.key === itemKey ? rowError.message : "";
+              const dueDateLabel = getDueDateLabel(reqItem);
 
               return (
                 <article
@@ -494,12 +518,14 @@ export default function BooksRequests() {
                             {getRequestDateLabel(reqItem)}
                           </strong>
                         </span>
-                        <span className="font-semibold text-amber-700">
-                          Due date:{" "}
-                          <span className="rounded-md bg-amber-50 px-2 py-0.5 font-bold text-amber-800">
-                            {getDueDateLabel(reqItem)}
+                        {dueDateLabel && (
+                          <span className="font-semibold text-amber-700">
+                            Due date:{" "}
+                            <span className="rounded-md bg-amber-50 px-2 py-0.5 font-bold text-amber-800">
+                              {dueDateLabel}
+                            </span>
                           </span>
-                        </span>
+                        )}
                       </div>
                     </div>
                   </div>
