@@ -12,7 +12,7 @@ export default function MyProfile() {
   const [isError, setIsError] = useState(false);
 
   useEffect(() => {
-    const fetchProfile = async () => {
+    async function fetchProfile() {
       try {
         const res = await fetch("http://localhost:4000/api/auth/profile", {
           method: "GET",
@@ -34,25 +34,22 @@ export default function MyProfile() {
       } catch (err) {
         console.error("Failed to load profile:", err);
       }
-    };
+    }
 
     fetchProfile();
   }, []);
 
-  const handleUpdateProfile = async () => {
+  async function handleUpdateProfile() {
     setMessage("");
     setIsError(false);
 
-    const trimmedUsername = username.trim();
-    const trimmedEmail = email.trim();
-
-    if (!trimmedUsername || trimmedUsername.length < 3) {
+    if (!username || username.length < 3) {
       setIsError(true);
       setMessage("Username must be at least 3 characters");
       return;
     }
 
-    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+    if (!email || !email.includes("@")) {
       setIsError(true);
       setMessage("Please enter a valid email address");
       return;
@@ -69,19 +66,14 @@ export default function MyProfile() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          id,
-          username: trimmedUsername,
-          email: trimmedEmail,
-          password,
-        }),
+        body: JSON.stringify({ id, username, email, password }),
       });
 
       const data = await res.json();
 
       if (res.status === 200) {
-        const updatedUsername = data.username ?? trimmedUsername;
-        const updatedEmail = data.email ?? trimmedEmail;
+        const updatedUsername = data.username ?? username;
+        const updatedEmail = data.email ?? email;
 
         setUsername(updatedUsername);
         setEmail(updatedEmail);
@@ -98,7 +90,7 @@ export default function MyProfile() {
       setIsError(true);
       setMessage("Network error");
     }
-  };
+  }
 
   const avatarInitial = (displayName || username || "U")
     .trim()
@@ -227,7 +219,7 @@ export default function MyProfile() {
               <button
                 type="button"
                 onClick={handleUpdateProfile}
-                className="h-11 min-w-[190px] cursor-pointer rounded-xl bg-blue-900 px-7 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 active:scale-[0.99]"
+                className="h-11 min-w-47.5 cursor-pointer rounded-xl bg-blue-900 px-7 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 active:scale-[0.99]"
               >
                 Update Profile
               </button>

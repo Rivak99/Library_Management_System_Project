@@ -29,23 +29,28 @@ interface PendingRequestsResponse {
 }
 
 function resolveCoverUrl(cover?: string | null): string | undefined {
-  if (!cover || !cover.trim()) return undefined;
-  const trimmed = cover.trim().replace(/\\/g, "/");
+  if (!cover) return undefined;
+  const trimmed = cover.trim().replace(/\\/g, "/").replace(/^\/+/, "");
+  return trimmed.startsWith("uploads/")
+    ? `${API_BASE}/${trimmed}`
+    : `${API_BASE}/uploads/booksCover/${trimmed}`;
+}
 
-  const normalizedPath = trimmed.replace(/^\/+/, "");
-  if (normalizedPath.startsWith("uploads/")) {
-    return `${API_BASE}/${normalizedPath}`;
-  }
-
-  return `${API_BASE}/uploads/booksCover/${normalizedPath}`;
+async function fetchJson<T>(
+  url: string,
+  init?: RequestInit,
+): Promise<{ ok: boolean; status: number; data: T }> {
+  const response = await fetch(url, { credentials: "include", ...init });
+  const data = (await response.json().catch(() => ({}))) as T;
+  return { ok: response.ok, status: response.status, data };
 }
 
 export default function UsersDashboard() {
   const [books, setBooks] = useState<BookItem[]>([]);
   const [genres, setGenres] = useState<GenreItem[]>([]);
-  const [searchTerm, setSearchTerm] = useState<string>("");
-  const [selectedGenre, setSelectedGenre] = useState<string>("");
-  const [errorMsg, setErrorMsg] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedGenre, setSelectedGenre] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const [requestedBookIds, setRequestedBookIds] = useState<number[]>([]);
   const [submittingBookId, setSubmittingBookId] = useState<number | null>(null);
@@ -56,15 +61,10 @@ export default function UsersDashboard() {
 
   async function loadGenres(): Promise<void> {
     try {
-      const response = await fetch(`${API_BASE}/api/auth/books/Genres`, {
-        credentials: "include",
-      });
-      const data = (await response.json()) as GenreItem[];
-      if (!response.ok || !Array.isArray(data)) {
-        console.warn("Genres response issue:", response.status, data);
-        return;
-      }
-      setGenres(data);
+      const { ok, data } = await fetchJson<GenreItem[]>(
+        `${API_BASE}/api/auth/books/Genres`,
+      );
+      if (ok && Array.isArray(data)) setGenres(data);
     } catch (err) {
       console.error("Failed to load genres:", err);
     }
@@ -72,14 +72,12 @@ export default function UsersDashboard() {
 
   async function loadBooks(): Promise<void> {
     setErrorMsg("");
-
     try {
-      const response = await fetch(`${API_BASE}/api/auth/books/Books`, {
-        credentials: "include",
-      });
-      const data = (await response.json()) as BookItem[] | { message?: string };
+      const { status, data } = await fetchJson<
+        BookItem[] | { message?: string }
+      >(`${API_BASE}/api/auth/books/Books`);
 
-      if (response.status === 404) {
+      if (status === 404) {
         setBooks([]);
         setErrorMsg(
           !Array.isArray(data) && data?.message
@@ -98,17 +96,11 @@ export default function UsersDashboard() {
 
   async function loadPendingRequests(): Promise<void> {
     try {
-      const response = await fetch(
+      const { ok, data } = await fetchJson<PendingRequestsResponse>(
         `${API_BASE}/api/auth/books/request/pending`,
-        {
-          credentials: "include",
-        },
       );
-      if (!response.ok) return;
-
-      const data = (await response.json()) as PendingRequestsResponse;
-      if (Array.isArray(data.bookIds)) {
-        setRequestedBookIds(data.bookIds.map((id) => Number(id)));
+      if (ok && Array.isArray(data.bookIds)) {
+        setRequestedBookIds(data.bookIds.map(Number));
       }
     } catch (err) {
       console.error("Failed to load pending requests:", err);
@@ -123,29 +115,21 @@ export default function UsersDashboard() {
     loadGenres();
     syncCatalogAndPending();
 
-    const handleWindowFocus = (): void => {
-      syncCatalogAndPending();
+    const onFocus = () => syncCatalogAndPending();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") syncCatalogAndPending();
     };
-
-    const handleVisibilityChange = (): void => {
-      if (document.visibilityState === "visible") {
-        syncCatalogAndPending();
-      }
-    };
-
     const intervalId = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        loadPendingRequests();
-      }
+      if (document.visibilityState === "visible") loadPendingRequests();
     }, 5000);
 
-    window.addEventListener("focus", handleWindowFocus);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       window.clearInterval(intervalId);
-      window.removeEventListener("focus", handleWindowFocus);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
 
@@ -153,28 +137,24 @@ export default function UsersDashboard() {
     if (submittingBookId === book.id) return;
 
     setRequestError(null);
-    const isAlreadyRequested = requestedBookIds.includes(book.id);
-    const endpoint = isAlreadyRequested
+    const isRequested = requestedBookIds.includes(book.id);
+    const endpoint = isRequested
       ? `${API_BASE}/api/auth/books/request/cancel`
       : `${API_BASE}/api/auth/books/request`;
 
     try {
       setSubmittingBookId(book.id);
-
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const { ok, status, data } = await fetchJson<BookActionResponse>(
+        endpoint,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bookId: book.id }),
         },
-        credentials: "include",
-        body: JSON.stringify({ bookId: book.id }),
-      });
+      );
 
-      const data = (await response.json()) as BookActionResponse;
-      console.log("Book request action response:", response.status, data);
-
-      if (!response.ok) {
-        if (isAlreadyRequested && response.status === 404) {
+      if (!ok) {
+        if (isRequested && status === 404) {
           await syncCatalogAndPending();
           setRequestError({
             bookId: book.id,
@@ -184,17 +164,15 @@ export default function UsersDashboard() {
           return;
         }
 
-        const message =
-          response.status === 409
-            ? data?.message || "u can borrow this book one time or one copy"
-            : data?.message ||
-              (isAlreadyRequested
-                ? "Failed to cancel book request."
-                : "Failed to send book request.");
-
+        const fallback = isRequested
+          ? "Failed to cancel book request."
+          : "Failed to send book request.";
         setRequestError({
           bookId: book.id,
-          message,
+          message:
+            status === 409
+              ? data?.message || "u can borrow this book one time or one copy"
+              : data?.message || fallback,
         });
         return;
       }
@@ -214,11 +192,9 @@ export default function UsersDashboard() {
       }
 
       setRequestedBookIds((prev) =>
-        isAlreadyRequested
+        isRequested
           ? prev.filter((id) => id !== book.id)
-          : prev.includes(book.id)
-            ? prev
-            : [...prev, book.id],
+          : [...new Set([...prev, book.id])],
       );
     } catch (err) {
       console.error("Error updating book request:", err);
@@ -231,19 +207,25 @@ export default function UsersDashboard() {
     }
   }
 
-  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const query = searchTerm.trim().toLowerCase();
   const filteredBooks = books.filter((book) => {
-    const title = String(book.title ?? "").toLowerCase();
-    const author = String(book.author ?? "").toLowerCase();
     const matchesSearch =
-      !normalizedSearch ||
-      title.includes(normalizedSearch) ||
-      author.includes(normalizedSearch);
-
+      !query ||
+      String(book.title ?? "")
+        .toLowerCase()
+        .includes(query) ||
+      String(book.author ?? "")
+        .toLowerCase()
+        .includes(query);
     const matchesGenre = !selectedGenre || book.genre === selectedGenre;
-
     return matchesSearch && matchesGenre;
   });
+
+  const emptyMessage = errorMsg
+    ? errorMsg
+    : filteredBooks.length === 0
+      ? "No books match your current search or genre filter."
+      : "";
 
   return (
     <div className="flex min-h-screen text-slate-900">
@@ -257,7 +239,7 @@ export default function UsersDashboard() {
             <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
             Library Catalog
           </div>
-          <h1 className="mt-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-blue-700 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
+          <h1 className="mt-2.5 bg-linear-to-r from-slate-900 via-slate-800 to-blue-700 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
             Explore Books
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">
@@ -281,38 +263,26 @@ export default function UsersDashboard() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <select
-              value={selectedGenre}
-              onChange={(e) => setSelectedGenre(e.target.value)}
-              aria-label="Genre"
-              className="h-11 min-w-[185px] cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-700 transition duration-150 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10"
-            >
-              <option value="">All Genres</option>
-              {genres.map((g) => (
-                <option key={g.id} value={g.type}>
-                  {g.type}
-                </option>
-              ))}
-            </select>
-          </div>
+          <select
+            value={selectedGenre}
+            onChange={(e) => setSelectedGenre(e.target.value)}
+            aria-label="Genre"
+            className="h-11 min-w-46.25 cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-700 transition duration-150 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+          >
+            <option value="">All Genres</option>
+            {genres.map((g) => (
+              <option key={g.id} value={g.type}>
+                {g.type}
+              </option>
+            ))}
+          </select>
         </section>
 
-        {errorMsg && (
+        {emptyMessage ? (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center">
-            <p className="text-sm text-slate-500">{errorMsg}</p>
+            <p className="text-sm text-slate-500">{emptyMessage}</p>
           </div>
-        )}
-
-        {!errorMsg && filteredBooks.length === 0 && (
-          <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center">
-            <p className="text-sm text-slate-500">
-              No books match your current search or genre filter.
-            </p>
-          </div>
-        )}
-
-        {!errorMsg && filteredBooks.length > 0 && (
+        ) : (
           <section aria-label="Books list" className="flex flex-col gap-4">
             {filteredBooks.map((book) => {
               const coverSrc = resolveCoverUrl(book.cover);
@@ -379,7 +349,7 @@ export default function UsersDashboard() {
                   <div className="flex w-full shrink-0 flex-col items-end sm:w-auto">
                     <button
                       type="button"
-                      disabled={isSubmitting || (!isRequested && isOutOfStock)}
+                      disabled={isOutOfStock}
                       onClick={() => handleRequestBook(book)}
                       className={`w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto ${
                         isRequested

@@ -7,9 +7,9 @@ export default function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const [pass_Error, setPasswordError] = useState<string | null>(null);
-  const [user_Error, setUsernameError] = useState<string | null>(null);
-  const [email_Error, setEmailError] = useState<string | null>(null);
+  const [usernameError, setUsernameError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   const handleSignup = async () => {
@@ -19,7 +19,6 @@ export default function Signup() {
     setPasswordError(null);
 
     let hasError = false;
-
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!username) {
@@ -58,61 +57,32 @@ export default function Signup() {
       hasError = true;
     }
 
-    if (hasError) {
-      return;
-    }
+    if (hasError) return;
 
     try {
       const response = await fetch("http://localhost:4000/api/auth/signup", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: username,
-          email: email,
-          password,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, email, password }),
       });
 
-      const Text = await response.text();
-      let data: {
-        message?: string;
-        error?: string;
-        field?: string;
-        code?: string;
-      } = {};
-
-      try {
-        data = Text ? JSON.parse(Text) : {};
-      } catch {
-        throw new Error(
-          `Server error (${response.status}): unexpected response format`,
-        );
-      }
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        const Msg = (
+        const message = (
           data.message ||
           data.error ||
           "Failed to create account"
         ).toLowerCase();
-
         const isDuplicate =
           response.status === 409 ||
           data.code === "ER_DUP_ENTRY" ||
-          Msg.includes("duplicate") ||
-          Msg.includes("already") ||
-          Msg.includes("taken") ||
-          Msg.includes("exists");
+          message.includes("duplicate") ||
+          message.includes("already") ||
+          message.includes("taken") ||
+          message.includes("exists");
 
-        if (data.field === "email" || Msg.includes("email")) {
-          setEmailError(
-            isDuplicate
-              ? "email is taken"
-              : data.message || data.error || "Failed to create account",
-          );
-        } else if (data.field === "username" || Msg.includes("username")) {
+        if (data.field === "username" || message.includes("username")) {
           setUsernameError(
             isDuplicate
               ? "username is taken"
@@ -132,8 +102,10 @@ export default function Signup() {
       setUsername("");
       setEmail("");
       setPassword("");
-    } catch (err: any) {
-      setEmailError(err?.message || "Something went wrong");
+    } catch (err) {
+      setEmailError(
+        err instanceof Error ? err.message : "Something went wrong",
+      );
     }
   };
 
@@ -154,9 +126,9 @@ export default function Signup() {
         value={username}
         onChange={(val) => {
           setUsername(val);
-          if (user_Error) setUsernameError(null);
+          if (usernameError) setUsernameError(null);
         }}
-        error={user_Error}
+        error={usernameError}
       />
 
       <AuthInput
@@ -168,9 +140,9 @@ export default function Signup() {
         value={email}
         onChange={(val) => {
           setEmail(val);
-          if (email_Error) setEmailError(null);
+          if (emailError) setEmailError(null);
         }}
-        error={email_Error}
+        error={emailError}
       />
 
       <AuthInput
@@ -182,9 +154,9 @@ export default function Signup() {
         value={password}
         onChange={(val) => {
           setPassword(val);
-          if (pass_Error) setPasswordError(null);
+          if (passwordError) setPasswordError(null);
         }}
-        error={pass_Error}
+        error={passwordError}
       />
 
       {success && <p className="text-base text-blue-900">{success}</p>}

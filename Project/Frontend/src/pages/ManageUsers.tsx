@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
-
 import Nav from "../components/Nav";
 
-const API_BASE = "http://localhost:4000/api/auth";
+const API_URL = "http://localhost:4000/api/auth";
 
 interface User {
   id: number;
@@ -10,103 +9,17 @@ interface User {
   email: string;
   role: 0 | 1;
   account_status: "active" | "suspended";
-  created_at?: Date;
+  created_at?: string;
 }
 
-function parseDateValue(date?: string | Date): Date | undefined {
-  if (!date) return undefined;
-  if (date instanceof Date) {
-    return Number.isNaN(date.getTime()) ? undefined : date;
-  }
-
-  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
-  if (dateOnlyMatch) {
-    const [, year, month, day] = dateOnlyMatch;
-    return new Date(Number(year), Number(month) - 1, Number(day));
-  }
-
-  const parsed = new Date(date);
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
-}
-
-function formatDateDdMmYyyy(date?: Date): string {
-  if (!date || Number.isNaN(date.getTime())) return "—";
+function formatDate(dateValue?: string): string {
+  if (!dateValue) return "—";
+  const date = new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return "—";
   const day = String(date.getDate()).padStart(2, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const year = String(date.getFullYear());
   return `${day}-${month}-${year}`;
-}
-
-function validateUserFields(
-  username: string,
-  email: string,
-  password: string,
-): string | null {
-  const trimmedUsername = username.trim();
-  const trimmedEmail = email.trim();
-
-  if (trimmedUsername.length < 3 || trimmedUsername.length > 20) {
-    return "Username must be between 3 and 20 characters.";
-  }
-  if (trimmedEmail.length < 10 || trimmedEmail.length > 30) {
-    return "Email must be between 10 and 30 characters.";
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-    return "Please enter a valid email address.";
-  }
-  if (password.length < 5 || password.length > 15) {
-    return "Password must be between 5 and 15 characters.";
-  }
-  return null;
-}
-
-function normalizeUsers(data: unknown): User[] {
-  if (!Array.isArray(data)) return [];
-  return data.map((u: any) => ({
-    id: Number(u.id),
-    username: u.username ?? "",
-    email: u.email ?? "",
-    role: Number(u.role) === 0 ? 0 : 1,
-    account_status: u.account_status === "suspended" ? "suspended" : "active",
-    created_at: parseDateValue(u.created_at),
-  }));
-}
-
-function Modal({
-  title,
-  onClose,
-  children,
-  maxWidthClass = "max-w-md",
-}: {
-  title: string;
-  onClose: () => void;
-  children: React.ReactNode;
-  maxWidthClass?: string;
-}) {
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[1px]"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div
-        className={`w-full ${maxWidthClass} rounded-2xl border border-[#dce3ed] bg-white p-6 shadow-xl`}
-      >
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <h2 className="text-lg font-semibold text-[#2c4b7c]">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
-          >
-            <i className="fa fa-times" aria-hidden="true"></i>
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
 }
 
 export default function ManageUsers() {
@@ -135,12 +48,12 @@ export default function ManageUsers() {
   const [deleteError, setDeleteError] = useState("");
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
 
-  const loadUsers = async () => {
+  async function loadUsers() {
     setLoading(true);
     setPageError("");
+
     try {
-      const response = await fetch(`${API_BASE}/users`, {
-        method: "GET",
+      const response = await fetch(`${API_URL}/users`, {
         credentials: "include",
       });
       const data = await response.json().catch(() => null);
@@ -154,63 +67,28 @@ export default function ManageUsers() {
         return;
       }
 
-      setUsers(normalizeUsers(data));
+      setUsers(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Error fetching users:", err);
       setPageError("Could not connect to server on port 4000.");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   useEffect(() => {
-    let active = true;
-
-    const initFetch = async () => {
-      setLoading(true);
-      setPageError("");
-      try {
-        const response = await fetch(`${API_BASE}/users`, {
-          method: "GET",
-          credentials: "include",
-        });
-        const data = await response.json().catch(() => null);
-        if (!active) return;
-
-        if (response.status === 404) {
-          setUsers([]);
-          return;
-        }
-        if (!response.ok) {
-          setPageError(data?.message || "Failed to load users.");
-          return;
-        }
-
-        setUsers(normalizeUsers(data));
-      } catch (err) {
-        if (!active) return;
-        console.error("Error fetching users:", err);
-        setPageError("Could not connect to server on port 4000.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-
-    initFetch();
-    return () => {
-      active = false;
-    };
+    loadUsers();
   }, []);
 
   const searchLower = searchQuery.trim().toLowerCase();
   const filteredUsers = users.filter((user) => {
     const matchesUsername = user.username.toLowerCase().includes(searchLower);
     const matchesRole =
-      roleFilter === "all" ? true : user.role === Number(roleFilter);
+      roleFilter === "all" ? true : Number(user.role) === Number(roleFilter);
     return matchesUsername && matchesRole;
   });
 
-  const openAddModal = () => {
+  function openAddModal() {
     setUsername("");
     setEmail("");
     setPassword("");
@@ -220,32 +98,54 @@ export default function ManageUsers() {
     setEditingUserId(null);
     setFormError("");
     setFormMode("add");
-  };
+  }
 
-  const openEditModal = (user: User) => {
+  function openEditModal(user: User) {
     setUsername(user.username);
     setEmail(user.email);
     setPassword("");
-    setRole(user.role);
-    setAccountStatus(user.account_status);
+    setRole(Number(user.role) === 0 ? 0 : 1);
+    setAccountStatus(
+      user.account_status === "suspended" ? "suspended" : "active",
+    );
     setShowPassword(false);
     setEditingUserId(user.id);
     setFormError("");
     setFormMode("edit");
-  };
+  }
 
-  const closeFormModal = () => {
+  function closeFormModal() {
     if (submitting) return;
     setFormMode(null);
     setEditingUserId(null);
     setFormError("");
-  };
+  }
 
-  const handleSaveUser = async (e: React.FormEvent) => {
+  function validateForm(): string | null {
+    const trimmedUsername = username.trim();
+    const trimmedEmail = email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (trimmedUsername.length < 3 || trimmedUsername.length > 20) {
+      return "Username must be between 3 and 20 characters.";
+    }
+    if (trimmedEmail.length < 10 || trimmedEmail.length > 30) {
+      return "Email must be between 10 and 30 characters.";
+    }
+    if (!emailRegex.test(trimmedEmail)) {
+      return "Please enter a valid email address.";
+    }
+    if (password.length < 5 || password.length > 15) {
+      return "Password must be between 5 and 15 characters.";
+    }
+    return null;
+  }
+
+  async function handleSaveUser(e: React.FormEvent) {
     e.preventDefault();
     if (!formMode) return;
 
-    const validationError = validateUserFields(username, email, password);
+    const validationError = validateForm();
     if (validationError) {
       setFormError(validationError);
       return;
@@ -256,23 +156,22 @@ export default function ManageUsers() {
 
     const isEdit = formMode === "edit";
     const endpoint = isEdit
-      ? `${API_BASE}/users/updateUser`
-      : `${API_BASE}/users/AddUser`;
-    const payload = {
-      ...(isEdit && editingUserId !== null ? { id: editingUserId } : {}),
-      username: username.trim(),
-      email: email.trim(),
-      password,
-      role,
-      account_status: accountStatus,
-    };
+      ? `${API_URL}/users/updateUser`
+      : `${API_URL}/users/AddUser`;
 
     try {
       const response = await fetch(endpoint, {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          id: isEdit ? editingUserId : undefined,
+          username: username,
+          email: email,
+          password,
+          role,
+          account_status: accountStatus,
+        }),
       });
       const data = await response.json().catch(() => null);
 
@@ -297,16 +196,16 @@ export default function ManageUsers() {
     } finally {
       setSubmitting(false);
     }
-  };
+  }
 
-  const handleConfirmDelete = async () => {
+  async function handleConfirmDelete() {
     if (!userToDelete) return;
 
     setDeleteSubmitting(true);
     setDeleteError("");
 
     try {
-      const response = await fetch(`${API_BASE}/users/deleteUser`, {
+      const response = await fetch(`${API_URL}/users/deleteUser`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -327,7 +226,7 @@ export default function ManageUsers() {
     } finally {
       setDeleteSubmitting(false);
     }
-  };
+  }
 
   return (
     <div className="flex min-h-screen text-[#1e293b]">
@@ -337,7 +236,6 @@ export default function ManageUsers() {
 
       <main className="flex-1 px-5 py-7 md:px-9 md:py-9">
         <div className="mx-auto max-w-6xl space-y-6">
-          {/* Header */}
           <div className="flex flex-col justify-between gap-4 border-b border-[#dce3ed] pb-5 sm:flex-row sm:items-center">
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-[#2c4b7c]">
@@ -381,7 +279,6 @@ export default function ManageUsers() {
             </div>
           )}
 
-          {/* Search & Filter Toolbar */}
           <div className="flex flex-col gap-3 rounded-xl border border-[#dce3ed] bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
               <i
@@ -430,7 +327,6 @@ export default function ManageUsers() {
             </div>
           </div>
 
-          {/* Users Table */}
           <div className="overflow-hidden rounded-xl border border-[#dce3ed] bg-white shadow-2xs">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
@@ -471,7 +367,7 @@ export default function ManageUsers() {
                           {user.email}
                         </td>
                         <td className="px-5 py-4">
-                          {user.role === 0 ? (
+                          {Number(user.role) === 0 ? (
                             <span className="inline-flex items-center rounded-full bg-[#2c4b7c] px-2.5 py-0.5 text-xs font-medium text-white">
                               Admin
                             </span>
@@ -495,7 +391,7 @@ export default function ManageUsers() {
                           )}
                         </td>
                         <td className="px-5 py-4 text-slate-500">
-                          {formatDateDdMmYyyy(user.created_at)}
+                          {formatDate(user.created_at)}
                         </td>
                         <td className="px-5 py-4 text-right">
                           <div className="inline-flex items-center gap-2">
@@ -556,205 +452,245 @@ export default function ManageUsers() {
         </div>
       </main>
 
-      {/* Add / Edit User Modal */}
       {formMode && (
-        <Modal
-          title={
-            formMode === "edit" ? `Edit User #${editingUserId}` : "Add New User"
-          }
-          onClose={closeFormModal}
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
         >
-          {formError && (
-            <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
-              {formError}
-            </div>
-          )}
-
-          <form onSubmit={handleSaveUser} className="mt-4 space-y-4">
-            <div>
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="userUsername"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Username
-                </label>
-                <span className="text-[11px] text-slate-400">3–20 chars</span>
-              </div>
-              <input
-                id="userUsername"
-                type="text"
-                required
-                minLength={3}
-                maxLength={20}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#cbd5e1] px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="userEmail"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Email
-                </label>
-                <span className="text-[11px] text-slate-400">10–30 chars</span>
-              </div>
-              <input
-                id="userEmail"
-                type="email"
-                required
-                minLength={10}
-                maxLength={30}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#cbd5e1] px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="userPassword"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Password
-                </label>
-                <span className="text-[11px] text-slate-400">5–15 chars</span>
-              </div>
-              <div className="relative mt-1">
-                <input
-                  id="userPassword"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={5}
-                  maxLength={15}
-                  placeholder={
-                    formMode === "edit"
-                      ? "Enter new or current password"
-                      : undefined
-                  }
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-lg border border-[#cbd5e1] py-2 pr-10 pl-3 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
-                >
-                  <i
-                    className={`fa ${showPassword ? "fa-eye-slash" : "fa-eye"}`}
-                    aria-hidden="true"
-                  ></i>
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label
-                  htmlFor="userRole"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Role
-                </label>
-                <select
-                  id="userRole"
-                  value={role}
-                  onChange={(e) => setRole(Number(e.target.value) as 0 | 1)}
-                  className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
-                >
-                  <option value={1}>User</option>
-                  <option value={0}>Admin</option>
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="userStatus"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Status
-                </label>
-                <select
-                  id="userStatus"
-                  value={accountStatus}
-                  onChange={(e) =>
-                    setAccountStatus(e.target.value as "active" | "suspended")
-                  }
-                  className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
-                >
-                  <option value="active">Active</option>
-                  <option value="suspended">Suspended</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-6 flex justify-center gap-2.5 border-t border-slate-100 pt-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#dce3ed] bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <h2 className="text-lg font-semibold text-[#2c4b7c]">
+                {formMode === "edit"
+                  ? `Edit User #${editingUserId}`
+                  : "Add New User"}
+              </h2>
               <button
-                type="submit"
-                className="rounded-lg bg-[#2c4b7c] px-4 py-2 text-sm font-medium text-white hover:bg-[#223b62] disabled:opacity-60"
+                type="button"
+                onClick={closeFormModal}
+                aria-label="Close modal"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
               >
-                Create user
+                <i className="fa fa-times" aria-hidden="true"></i>
               </button>
             </div>
-          </form>
-        </Modal>
+
+            {formError && (
+              <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                {formError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveUser} className="mt-4 space-y-4">
+              <div>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="userUsername"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    Username
+                  </label>
+                  <span className="text-[11px] text-slate-400">3–20 chars</span>
+                </div>
+                <input
+                  id="userUsername"
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={20}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[#cbd5e1] px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="userEmail"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    Email
+                  </label>
+                  <span className="text-[11px] text-slate-400">
+                    10–30 chars
+                  </span>
+                </div>
+                <input
+                  id="userEmail"
+                  type="email"
+                  required
+                  minLength={10}
+                  maxLength={30}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[#cbd5e1] px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="userPassword"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    Password
+                  </label>
+                  <span className="text-[11px] text-slate-400">5–15 chars</span>
+                </div>
+                <div className="relative mt-1">
+                  <input
+                    id="userPassword"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={5}
+                    maxLength={15}
+                    placeholder={
+                      formMode === "edit"
+                        ? "Enter new or current password"
+                        : undefined
+                    }
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-lg border border-[#cbd5e1] py-2 pr-10 pl-3 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
+                  >
+                    <i
+                      className={`fa ${showPassword ? "fa-eye-slash" : "fa-eye"}`}
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="userRole"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    Role
+                  </label>
+                  <select
+                    id="userRole"
+                    value={role}
+                    onChange={(e) => setRole(Number(e.target.value) as 0 | 1)}
+                    className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                  >
+                    <option value={1}>User</option>
+                    <option value={0}>Admin</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="userStatus"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    Status
+                  </label>
+                  <select
+                    id="userStatus"
+                    value={accountStatus}
+                    onChange={(e) =>
+                      setAccountStatus(e.target.value as "active" | "suspended")
+                    }
+                    className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                  >
+                    <option value="active">Active</option>
+                    <option value="suspended">Suspended</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-center gap-2.5 border-t border-slate-100 pt-4">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="rounded-lg bg-[#2c4b7c] px-4 py-2 text-sm font-medium text-white hover:bg-[#223b62] disabled:opacity-60"
+                >
+                  {submitting
+                    ? "Saving..."
+                    : formMode === "edit"
+                      ? "Save changes"
+                      : "Create user"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
 
-      {/* Delete Confirmation Modal */}
       {userToDelete && (
-        <Modal
-          title="Delete User"
-          maxWidthClass="max-w-sm"
-          onClose={() => {
-            if (deleteSubmitting) return;
-            setUserToDelete(null);
-            setDeleteError("");
-          }}
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
         >
-          <p className="mt-4 text-sm text-slate-600">
-            Are you sure you want to delete{" "}
-            <span className="font-semibold text-[#1e293b]">
-              {userToDelete.username}
-            </span>{" "}
-            (#{userToDelete.id})? This action cannot be undone.
-          </p>
-
-          {deleteError && (
-            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
-              {deleteError}
+          <div className="w-full max-w-sm rounded-2xl border border-[#dce3ed] bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <h2 className="text-lg font-semibold text-[#2c4b7c]">
+                Delete User
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  if (deleteSubmitting) return;
+                  setUserToDelete(null);
+                  setDeleteError("");
+                }}
+                aria-label="Close modal"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
+              >
+                <i className="fa fa-times" aria-hidden="true"></i>
+              </button>
             </div>
-          )}
 
-          <div className="mt-6 flex justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                if (deleteSubmitting) return;
-                setUserToDelete(null);
-                setDeleteError("");
-              }}
-              disabled={deleteSubmitting}
-              className="rounded-lg border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleConfirmDelete}
-              disabled={deleteSubmitting}
-              className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
-            >
-              {deleteSubmitting ? "Deleting..." : "Delete"}
-            </button>
+            <p className="mt-4 text-sm text-slate-600">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-[#1e293b]">
+                {userToDelete.username}
+              </span>{" "}
+              (#{userToDelete.id})? This action cannot be undone.
+            </p>
+
+            {deleteError && (
+              <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                {deleteError}
+              </div>
+            )}
+
+            <div className="mt-6 flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (deleteSubmitting) return;
+                  setUserToDelete(null);
+                  setDeleteError("");
+                }}
+                disabled={deleteSubmitting}
+                className="rounded-lg border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={deleteSubmitting}
+                className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+              >
+                {deleteSubmitting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
           </div>
-        </Modal>
+        </div>
       )}
     </div>
   );

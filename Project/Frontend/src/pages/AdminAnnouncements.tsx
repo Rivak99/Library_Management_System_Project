@@ -1,185 +1,106 @@
 import { useEffect, useState } from "react";
 import Nav from "../components/Nav";
+import AnnouncementTypeFilter from "../components/AnnouncementTypeFilter";
+import AnnouncementCard from "../components/AnnouncementCard";
+import {
+  getAnnouncements,
+  type AnnouncementItem,
+} from "../utils/announcements";
 
-interface AnnouncementItem {
-  id: number;
-  type: string;
-  content: string;
-  posted_at: string;
-}
-
-const ANNOUNCEMENT_TYPES = ["all", "maintenance", "new arrivals", "events"];
-
-function formatDate(dateValue: string): string {
-  const parsed = new Date(dateValue);
-  if (Number.isNaN(parsed.getTime())) return dateValue;
-  return parsed.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
+const ANNOUNCEMENTS_URL = "http://localhost:4000/api/auth/announcements";
 
 export default function AdminAnnouncements() {
-  const [selectedType, setSelectedType] = useState<string>("all");
+  const [selectedType, setSelectedType] = useState("all");
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState<number>(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
 
-  const [newType, setNewType] = useState<string>("maintenance");
-  const [newContent, setNewContent] = useState<string>("");
+  const [newType, setNewType] = useState("maintenance");
+  const [newContent, setNewContent] = useState("");
 
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [editType, setEditType] = useState<string>("maintenance");
-  const [editContent, setEditContent] = useState<string>("");
+  const [editType, setEditType] = useState("maintenance");
+  const [editContent, setEditContent] = useState("");
+
+  async function loadAnnouncements(type: string) {
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await getAnnouncements(type);
+      setAnnouncements(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    let isCancelled = false;
+    loadAnnouncements(selectedType);
+  }, [selectedType]);
 
-    async function fetchAnnouncements(): Promise<void> {
-      setLoading(true);
-      setError(null);
+  async function handleAddAnnouncement() {
+    setActionError("");
 
-      try {
-        const endpoint =
-          selectedType === "all"
-            ? "http://localhost:4000/api/auth/announcements/announcements"
-            : "http://localhost:4000/api/auth/announcements/announcements/by-type";
+    const response = await fetch(`${ANNOUNCEMENTS_URL}/AddAnnouncement`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ type: newType, content: newContent }),
+    });
 
-        const options: RequestInit =
-          selectedType === "all"
-            ? { method: "GET", credentials: "include" }
-            : {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({ type: selectedType }),
-              };
-
-        const response = await fetch(endpoint, options);
-
-        if (response.status === 404) {
-          if (!isCancelled) {
-            setAnnouncements([]);
-          }
-          return;
-        }
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch announcements");
-        }
-
-        const data: AnnouncementItem[] = await response.json();
-        if (!isCancelled) {
-          setAnnouncements(data);
-        }
-      } catch (err: unknown) {
-        if (!isCancelled) {
-          setError(err instanceof Error ? err.message : "Something went wrong");
-        }
-      } finally {
-        if (!isCancelled) {
-          setLoading(false);
-        }
-      }
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      setActionError(data?.message || "Failed to add announcement");
+      return;
     }
 
-    fetchAnnouncements();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [selectedType, refreshKey]);
-
-  async function handleAddAnnouncement(): Promise<void> {
-    setActionError(null);
-
-    try {
-      const response = await fetch(
-        "http://localhost:4000/api/auth/announcements/AddAnnouncement",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ type: newType, content: newContent }),
-        },
-      );
-
-      const data = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(data?.message || "Failed to add announcement");
-      }
-
-      setNewContent("");
-      setRefreshKey((prev) => prev + 1);
-    } catch (err: unknown) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to add announcement",
-      );
-    }
+    setNewContent("");
+    loadAnnouncements(selectedType);
   }
 
-  async function handleUpdateAnnouncement(id: number): Promise<void> {
-    console.log({ id });
-    setActionError(null);
+  async function handleUpdateAnnouncement(id: number) {
+    setActionError("");
 
-    try {
-      const response = await fetch(
-        "http://localhost:4000/api/auth/announcements/UpdateAnnouncement",
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ id, type: editType, content: editContent }),
-        },
-      );
+    const response = await fetch(`${ANNOUNCEMENTS_URL}/UpdateAnnouncement`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ id, type: editType, content: editContent }),
+    });
 
-      const data = await response.json().catch(() => null);
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      setActionError(data?.message || "Failed to update announcement");
+      return;
+    }
 
-      console.log("Update response:", response.status, data);
-      if (!response.ok) {
-        throw new Error(data?.message || "Failed to update announcement");
-      }
+    setEditingId(null);
+    loadAnnouncements(selectedType);
+  }
 
+  async function handleDeleteAnnouncement(id: number) {
+    setActionError("");
+
+    const response = await fetch(`${ANNOUNCEMENTS_URL}/DeleteAnnouncement`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ id }),
+    });
+
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      setActionError(data?.message || "Failed to delete announcement");
+      return;
+    }
+
+    if (editingId === id) {
       setEditingId(null);
-      setRefreshKey((prev) => prev + 1);
-    } catch (err: unknown) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to update announcement",
-      );
     }
-  }
-
-  async function handleDeleteAnnouncement(id: number): Promise<void> {
-    setActionError(null);
-
-    try {
-      const response = await fetch(
-        "http://localhost:4000/api/auth/announcements/DeleteAnnouncement",
-        {
-          method: "DELETE",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ id }),
-        },
-      );
-
-      const data = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(data?.message || "Failed to delete announcement");
-      }
-
-      if (editingId === id) {
-        setEditingId(null);
-      }
-      setRefreshKey((prev) => prev + 1);
-    } catch (err: unknown) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to delete announcement",
-      );
-    }
+    loadAnnouncements(selectedType);
   }
 
   return (
@@ -201,25 +122,10 @@ export default function AdminAnnouncements() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {ANNOUNCEMENT_TYPES.map((typeOption) => {
-                const active = selectedType === typeOption;
-                return (
-                  <button
-                    key={typeOption}
-                    type="button"
-                    onClick={() => setSelectedType(typeOption)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                      active
-                        ? "bg-[#2c4b7c] text-white"
-                        : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
-                    }`}
-                  >
-                    {typeOption}
-                  </button>
-                );
-              })}
-            </div>
+            <AnnouncementTypeFilter
+              selectedType={selectedType}
+              onSelectType={setSelectedType}
+            />
           </header>
 
           <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -239,7 +145,7 @@ export default function AdminAnnouncements() {
                   id="new-announcement-type"
                   value={newType}
                   onChange={(e) => setNewType(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-[#2c4b7c] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
                 >
                   <option value="maintenance">Maintenance</option>
                   <option value="new arrivals">New Arrivals</option>
@@ -260,7 +166,7 @@ export default function AdminAnnouncements() {
                   value={newContent}
                   onChange={(e) => setNewContent(e.target.value)}
                   placeholder="Write announcement details..."
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-[#2c4b7c] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
                 />
               </div>
             </div>
@@ -275,7 +181,7 @@ export default function AdminAnnouncements() {
               <button
                 type="button"
                 onClick={handleAddAnnouncement}
-                className="rounded-lg bg-[#2c4b7c] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#233d66]"
+                className="rounded-lg bg-[#2c4b7c] px-4 py-2 text-xs font-semibold text-white"
               >
                 Publish Announcement
               </button>
@@ -303,33 +209,10 @@ export default function AdminAnnouncements() {
           {!loading && !error && announcements.length > 0 && (
             <div className="flex flex-col gap-4">
               {announcements.map((item) => {
-                const isMaintenance = item.type === "maintenance";
                 const isEditing = editingId === item.id;
 
                 return (
-                  <article
-                    key={item.id}
-                    className={`rounded-xl border p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${
-                      isMaintenance
-                        ? "border-[#6e2348]/25 border-l-4 border-l-[#6e2348] bg-[#fffbfc]"
-                        : "border-slate-200 border-l-4 border-l-[#2c4b7c] bg-white"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          isMaintenance
-                            ? "bg-[#6e2348]/10 text-[#6e2348]"
-                            : "bg-[#2c4b7c]/10 text-[#2c4b7c]"
-                        }`}
-                      >
-                        {item.type}
-                      </span>
-                      <time className="text-xs text-slate-400">
-                        {formatDate(item.posted_at)}
-                      </time>
-                    </div>
-
+                  <AnnouncementCard key={item.id} item={item}>
                     {isEditing ? (
                       <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
                         <div className="max-w-xs">
@@ -339,7 +222,7 @@ export default function AdminAnnouncements() {
                           <select
                             value={editType}
                             onChange={(e) => setEditType(e.target.value)}
-                            className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-800 focus:border-[#2c4b7c] focus:bg-white focus:outline-none"
+                            className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-800"
                           >
                             <option value="maintenance">Maintenance</option>
                             <option value="new arrivals">New Arrivals</option>
@@ -355,7 +238,7 @@ export default function AdminAnnouncements() {
                             rows={3}
                             value={editContent}
                             onChange={(e) => setEditContent(e.target.value)}
-                            className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-[#2c4b7c] focus:bg-white focus:outline-none"
+                            className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
                           />
                         </div>
 
@@ -363,14 +246,14 @@ export default function AdminAnnouncements() {
                           <button
                             type="button"
                             onClick={() => setEditingId(null)}
-                            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600"
                           >
                             Cancel
                           </button>
                           <button
                             type="button"
                             onClick={() => handleUpdateAnnouncement(item.id)}
-                            className="rounded-lg bg-[#2c4b7c] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#233d66]"
+                            className="rounded-lg bg-[#2c4b7c] px-3.5 py-1.5 text-xs font-semibold text-white"
                           >
                             Save Changes
                           </button>
@@ -386,26 +269,26 @@ export default function AdminAnnouncements() {
                           <button
                             type="button"
                             onClick={() => {
-                              setActionError(null);
+                              setActionError("");
                               setEditingId(item.id);
                               setEditType(item.type);
                               setEditContent(item.content);
                             }}
-                            className="rounded-lg border border-[#2c4b7c]/25 bg-[#2c4b7c]/5 px-3 py-1.5 text-xs font-semibold text-[#2c4b7c] transition hover:bg-[#2c4b7c]/15"
+                            className="rounded-lg border border-[#2c4b7c]/25 bg-[#2c4b7c]/5 px-3 py-1.5 text-xs font-semibold text-[#2c4b7c]"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteAnnouncement(item.id)}
-                            className="rounded-lg border border-[#6e2348]/25 bg-[#6e2348]/5 px-3 py-1.5 text-xs font-semibold text-[#6e2348] transition hover:bg-[#6e2348]/15"
+                            className="rounded-lg border border-[#6e2348]/25 bg-[#6e2348]/5 px-3 py-1.5 text-xs font-semibold text-[#6e2348]"
                           >
                             Delete
                           </button>
                         </div>
                       </>
                     )}
-                  </article>
+                  </AnnouncementCard>
                 );
               })}
             </div>
