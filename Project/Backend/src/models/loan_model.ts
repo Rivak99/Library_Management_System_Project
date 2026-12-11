@@ -44,15 +44,15 @@ class LoanModel {
       SET l.status = 'overdue',
           l.due_date = IF(
             l.borrow_date IS NOT NULL,
-           DATE_SUB(DATE_ADD(l.borrow_date, INTERVAL b.reading_days DAY), INTERVAL 10 DAY),
-            DATE_SUB(l.due_date, INTERVAL 10 DAY)
+            DATE_ADD(l.borrow_date, INTERVAL b.reading_days DAY),
+            l.due_date
           )
       WHERE l.user_id = ?
         AND l.status = 'approved'
         AND IF(
           l.borrow_date IS NOT NULL,
-          DATE_SUB(DATE_ADD(l.borrow_date, INTERVAL b.reading_days DAY), INTERVAL 10 DAY),
-          DATE_SUB(l.due_date, INTERVAL 10 DAY)
+          DATE_ADD(l.borrow_date, INTERVAL b.reading_days DAY),
+          l.due_date
         ) < NOW()
       `,
       [userId],
