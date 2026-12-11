@@ -1,6 +1,6 @@
 import { Router } from "express";
 import UserController from "../controllers/user_controller.js";
-import authMiddleware from "../middlewares/Auth_middleware.js";
+import authMiddleware from "../middlewares/auth_middleware.js";
 
 import {
   createAccountMiddleware,
