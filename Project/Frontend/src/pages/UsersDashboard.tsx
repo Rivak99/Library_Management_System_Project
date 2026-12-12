@@ -89,6 +89,15 @@ export default function UsersDashboard() {
     loadGenres();
     loadBooks();
     loadPendingRequests();
+
+    const intervalId = setInterval(() => {
+      loadBooks();
+      loadPendingRequests();
+    }, 3000);
+
+    return () => {
+      clearInterval(intervalId);
+    };
   }, []);
 
   async function handleRequestBook(book: BookItem) {
@@ -112,6 +121,18 @@ export default function UsersDashboard() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
+        if (isRequested && response.status === 404) {
+          setRequestedBookIds((prev) => prev.filter((id) => id !== book.id));
+          await loadBooks();
+          await loadPendingRequests();
+          setRequestError({
+            bookId: book.id,
+            message:
+              "This request is no longer pending (it may have already been approved).",
+          });
+          return;
+        }
+
         setRequestError({
           bookId: book.id,
           message:

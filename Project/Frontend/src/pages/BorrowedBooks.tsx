@@ -82,6 +82,14 @@ export default function Borrowed_books() {
 
   useEffect(() => {
     loadBorrowedBooks();
+
+    const intervalId = setInterval(() => {
+      loadBorrowedBooks();
+    }, 3000);
+
+    return () => {
+      clearInterval(intervalId);
+    };
   }, []);
 
   const hasOverdueBooks = borrowedBooks.some(

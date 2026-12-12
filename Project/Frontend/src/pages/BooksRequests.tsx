@@ -108,6 +108,14 @@ export default function BooksRequests() {
 
   useEffect(() => {
     loadBookRequests();
+
+    const intervalId = setInterval(() => {
+      loadBookRequests();
+    }, 3000);
+
+    return () => {
+      clearInterval(intervalId);
+    };
   }, []);
 
   async function handleToggleApproval(reqItem: BookRequestItem) {
