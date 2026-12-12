@@ -11,34 +11,33 @@ export default function MyProfile() {
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
 
-  useEffect(() => {
-    async function fetchProfile() {
-      try {
-        const res = await fetch("http://localhost:4000/api/auth/profile", {
-          method: "GET",
-          credentials: "include",
-        });
-        const data = await res.json();
+  async function fetchProfile() {
+    try {
+      const res = await fetch("http://localhost:4000/api/auth/profile", {
+        method: "GET",
+        credentials: "include",
+      });
+      const data = await res.json();
 
-        if (res.ok) {
-          setId(data.id ?? null);
-          setUsername(data.username || "");
-          setEmail(data.email || "");
-          if (data.username) {
-            setDisplayName(data.username);
-          }
-        } else if (res.status === 401) {
-          setIsError(true);
-          setMessage("Please log in to view and update your profile.");
+      if (res.ok) {
+        setId(data.id ?? null);
+        setUsername(data.username || "");
+        setEmail(data.email || "");
+        if (data.username) {
+          setDisplayName(data.username);
         }
-      } catch (err) {
-        console.error("Failed to load profile:", err);
+      } else if (res.status === 401) {
+        setIsError(true);
+        setMessage("Please log in to view and update your profile.");
       }
+    } catch (err) {
+      console.error("Failed to load profile:", err);
     }
+  }
 
+  useEffect(() => {
     fetchProfile();
   }, []);
-
   async function handleUpdateProfile() {
     setMessage("");
     setIsError(false);
@@ -55,7 +54,7 @@ export default function MyProfile() {
       return;
     }
 
-    if (!password.trim() || password.length < 5) {
+    if (!password || password.length < 5) {
       setIsError(true);
       setMessage("Password must be at least 5 characters");
       return;

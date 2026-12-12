@@ -177,10 +177,10 @@ class UserController {
     res: Response,
   ): Promise<void> => {
     try {
-      const Id = (req as any).user?.id ?? req.query.id ?? req.params.id;
-      const id = Number(Id);
+      const userId = (req as any).user?.id;
+      const id = Number(userId);
 
-      if (!Id) {
+      if (!id) {
         res.status(401).json({
           message: "Unauthorized",
         });

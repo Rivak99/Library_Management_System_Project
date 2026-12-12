@@ -258,7 +258,7 @@ export default function ManageUsers() {
               <button
                 type="button"
                 onClick={openAddModal}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#2c4b7c] px-4 py-2 text-sm font-medium text-white shadow-2xs transition hover:bg-[#223b62]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#2c4b7c] px-4 py-2 text-sm font-medium text-white shadow-2xs transition hover:bg-[#223b62]"
               >
                 <i className="fa fa-plus" aria-hidden="true"></i>
                 Add User
@@ -272,7 +272,7 @@ export default function ManageUsers() {
               <button
                 type="button"
                 onClick={loadUsers}
-                className="rounded-lg bg-rose-600 px-3 py-1 text-xs font-medium text-white hover:bg-rose-700"
+                className="cursor-pointer rounded-lg bg-rose-600 px-3 py-1 text-xs font-medium text-white hover:bg-rose-700"
               >
                 Retry
               </button>
@@ -298,7 +298,7 @@ export default function ManageUsers() {
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
                 >
                   <i className="fa fa-times" aria-hidden="true"></i>
                 </button>
@@ -398,7 +398,7 @@ export default function ManageUsers() {
                             <button
                               type="button"
                               onClick={() => openEditModal(user)}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2c4b7c] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#223b62]"
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#2c4b7c] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#223b62]"
                             >
                               <i
                                 className="fa fa-pencil"
@@ -412,7 +412,7 @@ export default function ManageUsers() {
                                 setDeleteError("");
                                 setUserToDelete(user);
                               }}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
                             >
                               <i className="fa fa-trash" aria-hidden="true"></i>
                               Delete
@@ -454,7 +454,7 @@ export default function ManageUsers() {
 
       {formMode && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -469,7 +469,7 @@ export default function ManageUsers() {
                 type="button"
                 onClick={closeFormModal}
                 aria-label="Close modal"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
               >
                 <i className="fa fa-times" aria-hidden="true"></i>
               </button>
@@ -560,7 +560,7 @@ export default function ManageUsers() {
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
                   >
                     <i
                       className={`fa ${showPassword ? "fa-eye-slash" : "fa-eye"}`}
@@ -614,7 +614,7 @@ export default function ManageUsers() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-lg bg-[#2c4b7c] px-4 py-2 text-sm font-medium text-white hover:bg-[#223b62] disabled:opacity-60"
+                  className="cursor-pointer rounded-lg bg-[#2c4b7c] px-4 py-2 text-sm font-medium text-white hover:bg-[#223b62] disabled:opacity-60"
                 >
                   {submitting
                     ? "Saving..."
@@ -630,7 +630,7 @@ export default function ManageUsers() {
 
       {userToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -647,7 +647,7 @@ export default function ManageUsers() {
                   setDeleteError("");
                 }}
                 aria-label="Close modal"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
               >
                 <i className="fa fa-times" aria-hidden="true"></i>
               </button>
@@ -676,7 +676,7 @@ export default function ManageUsers() {
                   setDeleteError("");
                 }}
                 disabled={deleteSubmitting}
-                className="rounded-lg border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                className="cursor-pointer rounded-lg border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
               >
                 Cancel
               </button>
@@ -684,7 +684,7 @@ export default function ManageUsers() {
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={deleteSubmitting}
-                className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                className="cursor-pointer rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
               >
                 {deleteSubmitting ? "Deleting..." : "Delete"}
               </button>
