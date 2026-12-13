@@ -1,5 +1,5 @@
 import { Router } from "express";
-import authMiddleware from "../middlewares/Auth_middleware.js";
+import authMiddleware from "../middlewares/auth_middleware.js";
 import AnnouncementController from "../controllers/announcement_controller.js";
 
 const router = Router();

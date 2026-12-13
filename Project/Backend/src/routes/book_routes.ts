@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import authMiddleware from "../middlewares/Auth_middleware.js";
+import authMiddleware from "../middlewares/auth_middleware.js";
 import { uploadBookCover } from "../middlewares/uploadBookCover_middleware.js";
 import BookController from "../controllers/Book_controller.js";
 import GenreController from "../controllers/Genre_controller.js";
