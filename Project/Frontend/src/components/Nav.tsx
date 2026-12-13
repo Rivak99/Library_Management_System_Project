@@ -39,8 +39,9 @@ export default function Nav() {
     }
   };
 
-  const linkClass =
-    "grid grid-cols-[18px_1fr] sm:grid-cols-[20px_1fr] items-center p-1.5 sm:p-1 gap-3 sm:gap-[16px] min-h-[36px] sm:min-h-[40px] w-auto rounded-[6px] font-medium text-xs sm:text-[14px] leading-none text-white no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgba(18,0,121,0.863)] focus-visible:outline-offset-2";
+  const linkClass = isCollapsed
+    ? "flex items-center justify-center w-9 h-9 p-0 rounded-[6px] font-medium text-xs sm:text-[14px] leading-none text-white no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgba(18,0,121,0.863)] focus-visible:outline-offset-2"
+    : "grid grid-cols-[18px_1fr] sm:grid-cols-[20px_1fr] items-center p-1.5 sm:p-1 gap-3 sm:gap-[16px] min-h-[40px] w-auto rounded-[6px] font-medium text-xs sm:text-[14px] leading-none text-white no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgba(18,0,121,0.863)] focus-visible:outline-offset-2";
 
   const labelTextClass = `text-sm sm:text-[18px] transition-opacity duration-180 ease-in-out ${
     isCollapsed
@@ -48,11 +49,13 @@ export default function Nav() {
       : "opacity-100 delay-120"
   }`;
 
-  const iconClass = "text-base sm:text-[22px]";
+  const iconClass = "text-base sm:text-[22px] leading-none";
 
   return (
     <aside
-      className={`sticky top-0 flex flex-col gap-[2px] bg-[#2c4b7c] py-3 px-2 sm:py-4 sm:px-[10px] h-dvh shrink-0 self-start box-border overflow-y-auto overflow-x-hidden font-sans transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+      className={`sticky top-0 flex flex-col ${
+        isCollapsed ? "gap-4 items-center" : "gap-[2px]"
+      } bg-[#2c4b7c] py-3 px-2 sm:py-4 sm:px-[10px] min-h-dvh shrink-0 self-stretch box-border overflow-x-hidden font-sans transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
         isCollapsed
           ? "w-[52px] sm:w-[68px]"
           : "w-[195px] sm:w-[240px] md:w-[280px]"
@@ -68,7 +71,11 @@ export default function Nav() {
 
       <label
         htmlFor="sbl09-c"
-        className="grid grid-cols-[18px_1fr] sm:grid-cols-[20px_1fr] items-center min-h-[34px] sm:min-h-[35px] w-full sm:w-[50px] px-2.5 sm:px-[14px] rounded-[10px] font-medium text-[14px] leading-none text-[#f1eeee]/87 no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out mt-0 hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[rgba(18,0,121,0.863)] peer-focus-visible:outline-offset-2"
+        className={
+          isCollapsed
+            ? "flex items-center justify-center w-9 h-9 p-0 rounded-[10px] font-medium text-[14px] leading-none text-[#f1eeee]/87 no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out mt-0 hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[rgba(18,0,121,0.863)] peer-focus-visible:outline-offset-2"
+            : "grid grid-cols-[18px_1fr] sm:grid-cols-[20px_1fr] items-center min-h-[36px] sm:min-h-[38px] w-full sm:w-[50px] px-2.5 sm:px-[14px] rounded-[10px] font-medium text-[14px] leading-none text-[#f1eeee]/87 no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out mt-0 hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[rgba(18,0,121,0.863)] peer-focus-visible:outline-offset-2"
+        }
       >
         <i
           className={`fa fa-bars ${iconClass} transition-transform duration-200 ${
@@ -78,24 +85,20 @@ export default function Nav() {
         <span className={labelTextClass}></span>
       </label>
 
-      <div className="flex justify-center">
-        <span
-          className={`block transition-opacity duration-180 ease-in-out ${
-            isCollapsed
-              ? "opacity-0 w-0 h-0 overflow-hidden delay-0"
-              : "opacity-100 delay-120"
-          }`}
-        >
+      {!isCollapsed && (
+        <div className="flex justify-center">
           <img
             className="w-[125px] h-[94px] sm:w-[200px] sm:h-[150px] mt-1 sm:mt-[-20px] object-contain"
             src="/logo4.png"
             alt="Library Logo"
           />
-        </span>
-      </div>
+        </div>
+      )}
 
       <nav
-        className="flex flex-col flex-1 gap-2 sm:gap-[10px]"
+        className={`flex flex-col flex-1 ${
+          isCollapsed ? "gap-5 mt-10 items-center" : "gap-2 sm:gap-[10px]"
+        }`}
         aria-label="Main"
       >
         {role === 1 && (
