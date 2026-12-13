@@ -3,6 +3,7 @@ import { AuthContext } from "../Context";
 import { useContext, useEffect, useState } from "react";
 
 const SIDEBAR_COLLAPSED_KEY = "collapsed";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
 export default function Nav() {
   const { role, setRole } = useContext(AuthContext);
@@ -10,7 +11,9 @@ export default function Nav() {
 
   const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+      const saved = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+      if (saved !== null) return saved === "true";
+      return typeof window !== "undefined" ? window.innerWidth < 768 : false;
     } catch {
       return false;
     }
@@ -24,7 +27,7 @@ export default function Nav() {
 
   const handleLogout = async () => {
     try {
-      await fetch("http://localhost:4000/api/auth/logout", {
+      await fetch(`${API_URL}/api/auth/logout`, {
         method: "POST",
         credentials: "include",
       });
@@ -37,20 +40,22 @@ export default function Nav() {
   };
 
   const linkClass =
-    "grid grid-cols-[20px_1fr] items-center p-1 gap-[16px] min-h-[40px] w-auto rounded-[6px] font-medium text-[14px] leading-none text-white no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgba(18,0,121,0.863)] focus-visible:outline-offset-2";
+    "grid grid-cols-[18px_1fr] sm:grid-cols-[20px_1fr] items-center p-1.5 sm:p-1 gap-3 sm:gap-[16px] min-h-[36px] sm:min-h-[40px] w-auto rounded-[6px] font-medium text-xs sm:text-[14px] leading-none text-white no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgba(18,0,121,0.863)] focus-visible:outline-offset-2";
 
-  const labelTextClass = `text-[18px] transition-opacity duration-180 ease-in-out ${
+  const labelTextClass = `text-sm sm:text-[18px] transition-opacity duration-180 ease-in-out ${
     isCollapsed
       ? "opacity-0 w-0 overflow-hidden delay-0"
       : "opacity-100 delay-120"
   }`;
 
-  const iconClass = "text-[22px]";
+  const iconClass = "text-base sm:text-[22px]";
 
   return (
     <aside
-      className={`sticky top-0 flex flex-col gap-[2px] bg-[#2c4b7c] py-4 px-[10px] h-dvh self-start box-border overflow-y-auto overflow-x-hidden font-sans  transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-        isCollapsed ? "w-[68px]" : "w-[280px]"
+      className={`sticky top-0 flex flex-col gap-[2px] bg-[#2c4b7c] py-3 px-2 sm:py-4 sm:px-[10px] h-dvh shrink-0 self-start box-border overflow-y-auto overflow-x-hidden font-sans transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+        isCollapsed
+          ? "w-[52px] sm:w-[68px]"
+          : "w-[195px] sm:w-[240px] md:w-[280px]"
       }`}
     >
       <input
@@ -63,7 +68,7 @@ export default function Nav() {
 
       <label
         htmlFor="sbl09-c"
-        className="grid grid-cols-[20px_1fr] items-center min-h-[35px] w-[50px] px-[14px] rounded-[10px] font-medium text-[14px] leading-none text-[#f1eeee]/87 no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out mt-0 hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[rgba(18,0,121,0.863)] peer-focus-visible:outline-offset-2"
+        className="grid grid-cols-[18px_1fr] sm:grid-cols-[20px_1fr] items-center min-h-[34px] sm:min-h-[35px] w-full sm:w-[50px] px-2.5 sm:px-[14px] rounded-[10px] font-medium text-[14px] leading-none text-[#f1eeee]/87 no-underline cursor-pointer whitespace-nowrap transition-colors duration-200 ease-in-out mt-0 hover:text-[rgba(18,0,121,0.863)] hover:bg-[#f1eded] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[rgba(18,0,121,0.863)] peer-focus-visible:outline-offset-2"
       >
         <i
           className={`fa fa-bars ${iconClass} transition-transform duration-200 ${
@@ -73,23 +78,26 @@ export default function Nav() {
         <span className={labelTextClass}></span>
       </label>
 
-      <div>
+      <div className="flex justify-center">
         <span
-          className={`block text-[18px] transition-opacity duration-180 ease-in-out ${
+          className={`block transition-opacity duration-180 ease-in-out ${
             isCollapsed
-              ? "opacity-0 w-0 overflow-hidden delay-0"
+              ? "opacity-0 w-0 h-0 overflow-hidden delay-0"
               : "opacity-100 delay-120"
           }`}
         >
           <img
-            className="w-[200px] h-[150px] mt-[-20px]"
-            src="../public/logo4.png"
+            className="w-[125px] h-[94px] sm:w-[200px] sm:h-[150px] mt-1 sm:mt-[-20px] object-contain"
+            src="/logo4.png"
             alt="Library Logo"
           />
         </span>
       </div>
 
-      <nav className="flex flex-col flex-1 gap-[10px]" aria-label="Main">
+      <nav
+        className="flex flex-col flex-1 gap-2 sm:gap-[10px]"
+        aria-label="Main"
+      >
         {role === 1 && (
           <>
             <Link to="/UsersDashboard" className={linkClass}>

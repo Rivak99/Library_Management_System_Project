@@ -92,10 +92,9 @@ export default function Login() {
         }}
         error={passwordError}
       />
-
       <button
         type="button"
-        className="h-8.75 w-25 cursor-pointer rounded-md border-none bg-[#182d47] font-serif text-[16px] font-bold tracking-[0.5px] text-white transition-transform duration-300 hover:scale-110 active:translate-y-[5px]"
+        className="mx-auto mt-1 h-7 w-24 cursor-pointer rounded-md border-none bg-[#182d47] px-3 font-serif text-xs font-bold tracking-[0.5px] text-white transition-transform duration-300 hover:scale-105 active:translate-y-[5px] sm:h-8.75 sm:w-25 sm:px-0 sm:text-[14px] sm:hover:scale-110"
         onClick={handleLogin}
       >
         Login

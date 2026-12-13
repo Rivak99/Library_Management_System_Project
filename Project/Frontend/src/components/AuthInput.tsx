@@ -27,12 +27,12 @@ export default function AuthInput({
 
   return (
     <div className="w-full">
-      <div className="input-container ml-auto mr-auto">
+      <div className="input-container mx-auto w-full font-mono sm:w-[82%]">
         <i className={`${iconClass} icon`} aria-hidden="true" />
         <input
           id={id}
           name={name}
-          className="input-field"
+          className="input-field min-w-0"
           type={resolvedType}
           placeholder={placeholder}
           value={value}
@@ -53,7 +53,7 @@ export default function AuthInput({
         )}
       </div>
       {error && (
-        <p className="mt-1 ml-[40px] self-start text-base text-blue-900">
+        <p className="mx-auto mt-1 w-full text-left text-xs text-blue-900 sm:w-[82%] sm:text-sm">
           {error}
         </p>
       )}

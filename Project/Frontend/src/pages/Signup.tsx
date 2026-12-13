@@ -164,7 +164,7 @@ export default function Signup() {
       <button
         type="button"
         onClick={handleSignup}
-        className="mt-2 h-[40px] w-[200px] cursor-pointer rounded-[6px] border-none bg-[#1e3a5f] font-serif text-[16px] font-bold tracking-[0.5px] text-white transition-transform duration-300 hover:scale-105 active:translate-y-[5px]"
+        className="mx-auto mt-1.5 h-7 cursor-pointer rounded-[6px] border-none bg-[#1e3a5f] px-3.5 font-serif text-xs font-bold tracking-[0.5px] text-white transition-transform duration-300 hover:scale-105 active:translate-y-[5px] sm:mt-2 sm:h-[40px] sm:w-[150px] sm:px-0 sm:text-[15px]"
       >
         Create Account
       </button>
