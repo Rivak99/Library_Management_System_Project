@@ -105,7 +105,7 @@ export default function AdminAnnouncements() {
 
   return (
     <div className="flex min-h-screen">
-      <section className="sbl-09">
+      <section>
         <Nav />
       </section>
 

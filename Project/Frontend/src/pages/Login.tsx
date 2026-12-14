@@ -39,7 +39,7 @@ export default function Login() {
         setPasswordError(data.message || "Wrong username or password");
         return;
       }
-
+      // check the value of the role if true / we take it from the backend
       const role =
         data.role !== undefined && data.role !== null
           ? Number(data.role)
@@ -74,6 +74,7 @@ export default function Login() {
         value={username}
         onChange={(value) => {
           setUsername(value);
+          // clears the old error message as soon as the user starts typing a new value, so the error doesn't stay stuck on screen while they fix it.
           if (usernameError) setUsernameError(null);
         }}
         error={usernameError}

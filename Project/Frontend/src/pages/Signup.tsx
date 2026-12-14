@@ -56,7 +56,7 @@ export default function Signup() {
       setPasswordError("Password must be 15 characters max");
       hasError = true;
     }
-
+    // if there is an error the code stops here and don't send the request
     if (hasError) return;
 
     try {
@@ -66,7 +66,7 @@ export default function Signup() {
         body: JSON.stringify({ username, email, password }),
       });
 
-      const data = await response.json().catch(() => ({}));
+      const data = await response.json();
 
       if (!response.ok) {
         const message = (
@@ -74,6 +74,7 @@ export default function Signup() {
           data.error ||
           "Failed to create account"
         ).toLowerCase();
+        // check the conditions to know if isDuplicate is true or false
         const isDuplicate =
           response.status === 409 ||
           data.code === "ER_DUP_ENTRY" ||
@@ -130,7 +131,6 @@ export default function Signup() {
         }}
         error={usernameError}
       />
-
       <AuthInput
         id="email"
         name="email"
@@ -144,7 +144,6 @@ export default function Signup() {
         }}
         error={emailError}
       />
-
       <AuthInput
         id="password"
         name="password"
@@ -160,14 +159,14 @@ export default function Signup() {
       />
 
       {success && <p className="text-base text-blue-900">{success}</p>}
-
       <button
         type="button"
         onClick={handleSignup}
-        className="mx-auto mt-1.5 h-7 cursor-pointer rounded-[6px] border-none bg-[#1e3a5f] px-3.5 font-serif text-xs font-bold tracking-[0.5px] text-white transition-transform duration-300 hover:scale-105 active:translate-y-[5px] sm:mt-2 sm:h-[40px] sm:w-[150px] sm:px-0 sm:text-[15px]"
+        className="mx-auto mt-1.5 h-7 cursor-pointer rounded-md border-none bg-[#1e3a5f] px-3.5 font-serif text-xs font-bold tracking-[0.5px] text-white transition-transform duration-300 hover:scale-105 active:translate-y-[5px] sm:mt-2 sm:h-[40px] sm:w-[150px] sm:px-0 sm:text-[15px]"
       >
         Create Account
       </button>
     </Credentials>
   );
 }
+// { success && <p means if success not null render the pragraph on the screen }

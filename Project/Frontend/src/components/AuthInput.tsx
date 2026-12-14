@@ -22,6 +22,7 @@ export default function AuthInput({
   error,
 }: AuthInputProps) {
   const [showPassword, setShowPassword] = useState(false);
+  // if type is password the isPassword is true else false
   const isPassword = type === "password";
   const resolvedType = isPassword && showPassword ? "text" : type;
 
@@ -45,10 +46,7 @@ export default function AuthInput({
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
-            <i
-              id="toggler"
-              className={`far ${showPassword ? "fa-eye-slash" : "fa-eye"}`}
-            />
+            <i className={`far ${showPassword ? "fa-eye-slash" : "fa-eye"}`} />
           </button>
         )}
       </div>
@@ -60,3 +58,4 @@ export default function AuthInput({
     </div>
   );
 }
+//prev and !prev work together to flip a boolean (true / false) to its opposite
