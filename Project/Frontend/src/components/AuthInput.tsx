@@ -46,7 +46,10 @@ export default function AuthInput({
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
-            <i className={`far ${showPassword ? "fa-eye-slash" : "fa-eye"}`} />
+            <i
+              id="toggler"
+              className={`far ${showPassword ? "fa-eye-slash" : "fa-eye"}`}
+            />
           </button>
         )}
       </div>

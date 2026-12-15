@@ -10,16 +10,16 @@ export default function AnnouncementTypeFilter({
   onSelectType,
 }: AnnouncementTypeFilterProps) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-1.5 sm:gap-2">
       {ANNOUNCEMENT_TYPES.map((typeName) => (
         <button
           key={typeName}
           type="button"
           onClick={() => onSelectType(typeName)}
-          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+          className={`cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold transition sm:px-4.5 sm:py-2.5 ${
             selectedType === typeName
-              ? "bg-[#2c4b7c] text-white"
-              : "border border-slate-200 bg-white text-slate-600"
+              ? "bg-blue text-white"
+              : "border border-slate-200 bg-white text-blue hover:bg-slate-50"
           }`}
         >
           {typeName}

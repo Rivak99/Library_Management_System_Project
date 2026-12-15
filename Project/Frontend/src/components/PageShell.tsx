@@ -18,7 +18,7 @@ export default function PageShell({
 }: PageShellProps) {
   return (
     <div className="flex min-h-screen text-slate-900">
-      <section className="sbl-09">
+      <section>
         <Nav />
       </section>
 

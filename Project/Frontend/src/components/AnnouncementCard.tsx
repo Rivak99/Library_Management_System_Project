@@ -12,24 +12,10 @@ export default function AnnouncementCard({
   item,
   children,
 }: AnnouncementCardProps) {
-  const isMaintenance = item.type === "maintenance";
-
   return (
-    <article
-      className={`rounded-xl border p-5 shadow-xs ${
-        isMaintenance
-          ? "border-[#6e2348]/25 border-l-4 border-l-[#6e2348] bg-[#fffbfc]"
-          : "border-slate-200 border-l-4 border-l-[#2c4b7c] bg-white"
-      }`}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <span
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-            isMaintenance
-              ? "bg-[#6e2348]/10 text-[#6e2348]"
-              : "bg-[#2c4b7c]/10 text-[#2c4b7c]"
-          }`}
-        >
+    <article className="min-w-0 rounded-xl border border-slate-200 border-l-4 border-l-blue bg-white p-4 text-blue shadow-xs sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <span className="rounded-full bg-blue/10 px-2.5 py-1 text-xs font-semibold text-blue">
           {item.type}
         </span>
         <time className="text-xs text-slate-400">
@@ -40,7 +26,7 @@ export default function AnnouncementCard({
       {children ? (
         children
       ) : (
-        <p className="mt-3 text-sm leading-relaxed text-slate-700">
+        <p className="mt-3 wrap-break-word text-sm leading-relaxed text-blue">
           {item.content}
         </p>
       )}

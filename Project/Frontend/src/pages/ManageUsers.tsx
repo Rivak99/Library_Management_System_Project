@@ -16,6 +16,7 @@ function formatDate(dateValue?: string): string {
   if (!dateValue) return "—";
   const date = new Date(dateValue);
   if (Number.isNaN(date.getTime())) return "—";
+  // gets the month in numbers and add 1 because it starts from 0 and put a zero before if needed add it is of 2 digits
   const day = String(date.getDate()).padStart(2, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const year = String(date.getFullYear());
@@ -24,7 +25,6 @@ function formatDate(dateValue?: string): string {
 
 export default function ManageUsers() {
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | "0" | "1">("all");
@@ -41,15 +41,12 @@ export default function ManageUsers() {
   );
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
 
   // Delete modal state
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [deleteError, setDeleteError] = useState("");
-  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
 
   async function loadUsers() {
-    setLoading(true);
     setPageError("");
 
     try {
@@ -71,8 +68,6 @@ export default function ManageUsers() {
     } catch (err) {
       console.error("Error fetching users:", err);
       setPageError("Could not connect to server on port 4000.");
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -115,7 +110,6 @@ export default function ManageUsers() {
   }
 
   function closeFormModal() {
-    if (submitting) return;
     setFormMode(null);
     setEditingUserId(null);
     setFormError("");
@@ -151,7 +145,6 @@ export default function ManageUsers() {
       return;
     }
 
-    setSubmitting(true);
     setFormError("");
 
     const isEdit = formMode === "edit";
@@ -193,15 +186,12 @@ export default function ManageUsers() {
           ? "Network error while updating user."
           : "Network error while adding user.",
       );
-    } finally {
-      setSubmitting(false);
     }
   }
 
   async function handleConfirmDelete() {
     if (!userToDelete) return;
 
-    setDeleteSubmitting(true);
     setDeleteError("");
 
     try {
@@ -223,42 +213,38 @@ export default function ManageUsers() {
     } catch (err) {
       console.error("Error deleting user:", err);
       setDeleteError("Network error while deleting user.");
-    } finally {
-      setDeleteSubmitting(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen text-[#1e293b]">
-      <section className="sbl-09">
+    <div className="flex min-h-screen overflow-x-clip text-blue">
+      <section className="shrink-0">
         <Nav />
       </section>
 
-      <main className="flex-1 px-5 py-7 md:px-9 md:py-9">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <div className="flex flex-col justify-between gap-4 border-b border-[#dce3ed] pb-5 sm:flex-row sm:items-center">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#2c4b7c]">
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 md:px-9 md:py-9">
+        <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#dce3ed] pb-5 lg:flex-row lg:items-center">
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold tracking-tight text-blue sm:text-2xl">
                 Manage Users
               </h1>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-blue">
                 Search members by username, add new accounts, update roles or
                 account status, and remove accounts.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="rounded-full border border-[#dce3ed] bg-white px-4 py-1.5 font-medium text-[#2c4b7c] shadow-2xs">
+            <div className="flex flex-wrap items-center gap-2.5 text-sm sm:gap-3">
+              <span className="rounded-full border border-[#dce3ed] bg-white px-3.5 py-1.5 text-xs font-medium text-blue shadow-2xs sm:px-4 sm:text-sm">
                 Total Users :{" "}
-                <strong className="font-bold text-[#1e293b]">
-                  {users.length}
-                </strong>
+                <strong className="font-bold text-blue">{users.length}</strong>
               </span>
 
               <button
                 type="button"
                 onClick={openAddModal}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#2c4b7c] px-4 py-2 text-sm font-medium text-white shadow-2xs transition hover:bg-[#223b62]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-blue px-3.5 py-2 text-xs font-medium text-white shadow-2xs transition hover:bg-[#223b62] sm:px-4 sm:text-sm"
               >
                 <i className="fa fa-plus" aria-hidden="true"></i>
                 Add User
@@ -267,20 +253,20 @@ export default function ManageUsers() {
           </div>
 
           {pageError && (
-            <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
               <span>{pageError}</span>
               <button
                 type="button"
                 onClick={loadUsers}
-                className="cursor-pointer rounded-lg bg-rose-600 px-3 py-1 text-xs font-medium text-white hover:bg-rose-700"
+                className="cursor-pointer rounded-lg bg-rose-900 px-3 py-1 text-xs font-medium text-white hover:bg-rose-900"
               >
                 Retry
               </button>
             </div>
           )}
 
-          <div className="flex flex-col gap-3 rounded-xl border border-[#dce3ed] bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1">
+          <div className="flex flex-col gap-3 rounded-xl border border-[#dce3ed] bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:p-4">
+            <div className="relative min-w-0 flex-1">
               <i
                 className="fa fa-search pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#2c4b7c]/70"
                 aria-hidden="true"
@@ -291,21 +277,21 @@ export default function ManageUsers() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by username..."
                 aria-label="Search by username"
-                className="w-full rounded-lg border border-[#cbd5e1] bg-[#f8fafc] py-2 pr-9 pl-10 text-sm text-[#1e293b] placeholder-slate-400 transition focus:border-[#2c4b7c] focus:bg-white focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                className="w-full rounded-lg border border-[#cbd5e1] bg-[#f8fafc] py-2 pr-9 pl-10 text-sm text-blue placeholder-slate-400 transition focus:border-blue focus:bg-white focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-blue-900"
                 >
                   <i className="fa fa-times" aria-hidden="true"></i>
                 </button>
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2 sm:justify-start">
               <label
                 htmlFor="roleFilter"
                 className="text-xs font-semibold tracking-wider text-slate-500 uppercase"
@@ -318,7 +304,7 @@ export default function ManageUsers() {
                 onChange={(e) =>
                   setRoleFilter(e.target.value as "all" | "0" | "1")
                 }
-                className="rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm font-medium text-[#1e293b] transition focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                className="flex-1 rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm font-medium text-blue transition focus:border-blue focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none sm:flex-initial"
               >
                 <option value="all">All Roles</option>
                 <option value="0">Admin</option>
@@ -331,44 +317,37 @@ export default function ManageUsers() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#dce3ed] bg-[#2c4b7c] text-xs font-semibold tracking-wider text-white uppercase">
-                    <th className="px-5 py-3.5">ID</th>
-                    <th className="px-5 py-3.5">Username</th>
-                    <th className="px-5 py-3.5">Email</th>
-                    <th className="px-5 py-3.5">Role</th>
-                    <th className="px-5 py-3.5">Status</th>
-                    <th className="px-5 py-3.5">Joined</th>
-                    <th className="px-5 py-3.5 text-right">Actions</th>
+                  <tr className="border-b border-[#dce3ed] bg-[#2c4b7c] text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase">
+                    <th className="px-4 py-3 sm:px-5 sm:py-3.5">ID</th>
+                    <th className="px-4 py-3 sm:px-5 sm:py-3.5">Username</th>
+                    <th className="px-4 py-3 sm:px-5 sm:py-3.5">Email</th>
+                    <th className="px-4 py-3 sm:px-5 sm:py-3.5">Role</th>
+                    <th className="px-4 py-3 sm:px-5 sm:py-3.5">Status</th>
+                    <th className="px-4 py-3 sm:px-5 sm:py-3.5">Joined</th>
+                    <th className="px-4 py-3 text-right sm:px-5 sm:py-3.5">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#eef2f6]">
-                  {loading ? (
-                    <tr>
-                      <td
-                        colSpan={7}
-                        className="px-5 py-12 text-center text-sm text-slate-500"
-                      >
-                        Loading users...
-                      </td>
-                    </tr>
-                  ) : filteredUsers.length > 0 ? (
+                  {filteredUsers.length > 0 ? (
                     filteredUsers.map((user) => (
                       <tr
                         key={user.id}
-                        className="transition hover:bg-[#f4f7fb]"
+                        className="whitespace-nowrap transition hover:bg-[#f4f7fb]"
                       >
-                        <td className="px-5 py-4 font-mono text-xs text-slate-500">
+                        <td className="px-4 py-3.5 font-mono text-xs text-slate-500 sm:px-5 sm:py-4">
                           #{user.id}
                         </td>
-                        <td className="px-5 py-4 font-semibold text-[#1e293b]">
+                        <td className="px-4 py-3.5 font-semibold text-blue sm:px-5 sm:py-4">
                           {user.username}
                         </td>
-                        <td className="px-5 py-4 text-slate-600">
+                        <td className="px-4 py-3.5 text-blue sm:px-5 sm:py-4">
                           {user.email}
                         </td>
-                        <td className="px-5 py-4">
+                        <td className="px-4 py-3.5 sm:px-5 sm:py-4">
                           {Number(user.role) === 0 ? (
-                            <span className="inline-flex items-center rounded-full bg-[#2c4b7c] px-2.5 py-0.5 text-xs font-medium text-white">
+                            <span className="inline-flex items-center rounded-full bg-blue px-2.5 py-0.5 text-xs font-medium text-white">
                               Admin
                             </span>
                           ) : (
@@ -377,7 +356,7 @@ export default function ManageUsers() {
                             </span>
                           )}
                         </td>
-                        <td className="px-5 py-4">
+                        <td className="px-4 py-3.5 sm:px-5 sm:py-4">
                           {user.account_status === "active" ? (
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-600/20">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
@@ -390,15 +369,15 @@ export default function ManageUsers() {
                             </span>
                           )}
                         </td>
-                        <td className="px-5 py-4 text-slate-500">
+                        <td className="px-4 py-3.5 text-blue sm:px-5 sm:py-4">
                           {formatDate(user.created_at)}
                         </td>
-                        <td className="px-5 py-4 text-right">
+                        <td className="px-4 py-3.5 text-right sm:px-5 sm:py-4">
                           <div className="inline-flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => openEditModal(user)}
-                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#2c4b7c] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#223b62]"
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-blue px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#223b62]"
                             >
                               <i
                                 className="fa fa-pencil"
@@ -433,8 +412,9 @@ export default function ManageUsers() {
                         ></i>
                         {searchQuery ? (
                           <>
+                            {" "}
                             No users found matching{" "}
-                            <span className="font-semibold text-[#2c4b7c]">
+                            <span className="font-semibold text-blue">
                               &ldquo;{searchQuery}&rdquo;
                             </span>
                             .
@@ -458,9 +438,9 @@ export default function ManageUsers() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#dce3ed] bg-white p-6 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#dce3ed] bg-white p-5 shadow-xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h2 className="text-lg font-semibold text-[#2c4b7c]">
+              <h2 className="text-lg font-semibold text-blue">
                 {formMode === "edit"
                   ? `Edit User #${editingUserId}`
                   : "Add New User"}
@@ -469,7 +449,7 @@ export default function ManageUsers() {
                 type="button"
                 onClick={closeFormModal}
                 aria-label="Close modal"
-                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue"
               >
                 <i className="fa fa-times" aria-hidden="true"></i>
               </button>
@@ -486,7 +466,7 @@ export default function ManageUsers() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="userUsername"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-blue"
                   >
                     Username
                   </label>
@@ -500,7 +480,7 @@ export default function ManageUsers() {
                   maxLength={20}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#cbd5e1] px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#cbd5e1] px-3 py-2 text-sm text-blue focus:border-blue focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
                 />
               </div>
 
@@ -508,7 +488,7 @@ export default function ManageUsers() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="userEmail"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-blue"
                   >
                     Email
                   </label>
@@ -524,7 +504,7 @@ export default function ManageUsers() {
                   maxLength={30}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#cbd5e1] px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#cbd5e1] px-3 py-2 text-sm text-blue focus:border-blue focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
                 />
               </div>
 
@@ -532,7 +512,7 @@ export default function ManageUsers() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="userPassword"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-blue"
                   >
                     Password
                   </label>
@@ -552,7 +532,7 @@ export default function ManageUsers() {
                     }
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-lg border border-[#cbd5e1] py-2 pr-10 pl-3 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                    className="w-full rounded-lg border border-[#cbd5e1] py-2 pr-10 pl-3 text-sm text-blue focus:border-blue focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
                   />
                   <button
                     type="button"
@@ -560,7 +540,7 @@ export default function ManageUsers() {
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-blue"
                   >
                     <i
                       className={`fa ${showPassword ? "fa-eye-slash" : "fa-eye"}`}
@@ -570,11 +550,11 @@ export default function ManageUsers() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="userRole"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-blue"
                   >
                     Role
                   </label>
@@ -582,7 +562,7 @@ export default function ManageUsers() {
                     id="userRole"
                     value={role}
                     onChange={(e) => setRole(Number(e.target.value) as 0 | 1)}
-                    className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm text-blue focus:border-blue focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
                   >
                     <option value={1}>User</option>
                     <option value={0}>Admin</option>
@@ -592,7 +572,7 @@ export default function ManageUsers() {
                 <div>
                   <label
                     htmlFor="userStatus"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-blue"
                   >
                     Status
                   </label>
@@ -602,7 +582,7 @@ export default function ManageUsers() {
                     onChange={(e) =>
                       setAccountStatus(e.target.value as "active" | "suspended")
                     }
-                    className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm text-[#1e293b] focus:border-[#2c4b7c] focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm text-blue focus:border-blue focus:ring-2 focus:ring-[#2c4b7c]/15 focus:outline-none"
                   >
                     <option value="active">Active</option>
                     <option value="suspended">Suspended</option>
@@ -613,14 +593,9 @@ export default function ManageUsers() {
               <div className="mt-6 flex justify-center gap-2.5 border-t border-slate-100 pt-4">
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="cursor-pointer rounded-lg bg-[#2c4b7c] px-4 py-2 text-sm font-medium text-white hover:bg-[#223b62] disabled:opacity-60"
+                  className="w-full cursor-pointer rounded-lg bg-blue px-4 py-2 text-sm font-medium text-white hover:bg-[#223b62] sm:w-auto"
                 >
-                  {submitting
-                    ? "Saving..."
-                    : formMode === "edit"
-                      ? "Save changes"
-                      : "Create user"}
+                  {formMode === "edit" ? "Save changes" : "Create user"}
                 </button>
               </div>
             </form>
@@ -634,28 +609,25 @@ export default function ManageUsers() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-[#dce3ed] bg-white p-6 shadow-xl">
+          <div className="w-full max-w-sm rounded-2xl border border-[#dce3ed] bg-white p-5 shadow-xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h2 className="text-lg font-semibold text-[#2c4b7c]">
-                Delete User
-              </h2>
+              <h2 className="text-lg font-semibold text-blue">Delete User</h2>
               <button
                 type="button"
                 onClick={() => {
-                  if (deleteSubmitting) return;
                   setUserToDelete(null);
                   setDeleteError("");
                 }}
                 aria-label="Close modal"
-                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#2c4b7c]"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue"
               >
                 <i className="fa fa-times" aria-hidden="true"></i>
               </button>
             </div>
 
-            <p className="mt-4 text-sm text-slate-600">
+            <p className="mt-4 text-sm text-blue">
               Are you sure you want to delete{" "}
-              <span className="font-semibold text-[#1e293b]">
+              <span className="font-semibold text-blue">
                 {userToDelete.username}
               </span>{" "}
               (#{userToDelete.id})? This action cannot be undone.
@@ -667,26 +639,23 @@ export default function ManageUsers() {
               </div>
             )}
 
-            <div className="mt-6 flex justify-end gap-2.5">
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => {
-                  if (deleteSubmitting) return;
                   setUserToDelete(null);
                   setDeleteError("");
                 }}
-                disabled={deleteSubmitting}
-                className="cursor-pointer rounded-lg border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                className="w-full cursor-pointer rounded-lg border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-blue hover:bg-slate-50 sm:w-auto"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                disabled={deleteSubmitting}
-                className="cursor-pointer rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                className="w-full cursor-pointer rounded-lg bg-rose-700 px-4 py-2 text-sm font-medium text-white hover:bg-rose-800 sm:w-auto"
               >
-                {deleteSubmitting ? "Deleting..." : "Delete"}
+                Delete
               </button>
             </div>
           </div>

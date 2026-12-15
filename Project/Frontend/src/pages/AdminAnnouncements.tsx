@@ -12,7 +12,6 @@ const ANNOUNCEMENTS_URL = "http://localhost:4000/api/auth/announcements";
 export default function AdminAnnouncements() {
   const [selectedType, setSelectedType] = useState("all");
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
 
@@ -24,7 +23,6 @@ export default function AdminAnnouncements() {
   const [editContent, setEditContent] = useState("");
 
   async function loadAnnouncements(type: string) {
-    setLoading(true);
     setError("");
 
     try {
@@ -32,8 +30,6 @@ export default function AdminAnnouncements() {
       setAnnouncements(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -41,7 +37,7 @@ export default function AdminAnnouncements() {
     loadAnnouncements(selectedType);
   }, [selectedType]);
 
-  async function handleAddAnnouncement() {
+  async function AddAnnouncement() {
     setActionError("");
 
     const response = await fetch(`${ANNOUNCEMENTS_URL}/AddAnnouncement`, {
@@ -51,9 +47,9 @@ export default function AdminAnnouncements() {
       body: JSON.stringify({ type: newType, content: newContent }),
     });
 
-    const data = await response.json().catch(() => null);
+    await response.json().catch(() => null);
     if (!response.ok) {
-      setActionError(data?.message || "Failed to add announcement");
+      setActionError("Failed to add announcement");
       return;
     }
 
@@ -61,7 +57,7 @@ export default function AdminAnnouncements() {
     loadAnnouncements(selectedType);
   }
 
-  async function handleUpdateAnnouncement(id: number) {
+  async function UpdateAnnouncement(id: number) {
     setActionError("");
 
     const response = await fetch(`${ANNOUNCEMENTS_URL}/UpdateAnnouncement`, {
@@ -81,7 +77,7 @@ export default function AdminAnnouncements() {
     loadAnnouncements(selectedType);
   }
 
-  async function handleDeleteAnnouncement(id: number) {
+  async function DeleteAnnouncement(id: number) {
     setActionError("");
 
     const response = await fetch(`${ANNOUNCEMENTS_URL}/DeleteAnnouncement`, {
@@ -91,29 +87,26 @@ export default function AdminAnnouncements() {
       body: JSON.stringify({ id }),
     });
 
-    const data = await response.json().catch(() => null);
+    await response.json().catch(() => null);
     if (!response.ok) {
-      setActionError(data?.message || "Failed to delete announcement");
+      setActionError("Failed to delete announcement");
       return;
     }
 
-    if (editingId === id) {
-      setEditingId(null);
-    }
     loadAnnouncements(selectedType);
   }
 
   return (
-    <div className="flex min-h-screen">
-      <section>
+    <div className="flex min-h-screen overflow-x-clip">
+      <section className="shrink-0">
         <Nav />
       </section>
 
-      <main className="flex-1 py-10 text-slate-800 md:px-10">
+      <main className="min-w-0 flex-1 px-4 py-6 text-blue sm:px-6 sm:py-8 md:px-10 md:py-10">
         <div className="mx-auto max-w-4xl">
-          <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
-            <div>
-              <h1 className="text-2xl font-bold text-[#2c4b7c] sm:text-3xl">
+          <header className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold text-blue sm:text-3xl">
                 Manage Announcements
               </h1>
               <p className="mt-1 text-sm text-slate-500">
@@ -128,8 +121,8 @@ export default function AdminAnnouncements() {
             />
           </header>
 
-          <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-base font-bold text-slate-900">
+          <section className="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+            <h2 className="text-base font-bold text-blue">
               Add New Announcement
             </h2>
 
@@ -137,7 +130,7 @@ export default function AdminAnnouncements() {
               <div>
                 <label
                   htmlFor="new-announcement-type"
-                  className="block text-xs font-semibold text-slate-600"
+                  className="block text-sm font-semibold text-blue"
                 >
                   Type
                 </label>
@@ -145,7 +138,7 @@ export default function AdminAnnouncements() {
                   id="new-announcement-type"
                   value={newType}
                   onChange={(e) => setNewType(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
+                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-blue"
                 >
                   <option value="maintenance">Maintenance</option>
                   <option value="new arrivals">New Arrivals</option>
@@ -156,7 +149,7 @@ export default function AdminAnnouncements() {
               <div className="sm:col-span-2">
                 <label
                   htmlFor="new-announcement-content"
-                  className="block text-xs font-semibold text-slate-600"
+                  className="block text-sm font-semibold text-blue"
                 >
                   Content
                 </label>
@@ -166,47 +159,41 @@ export default function AdminAnnouncements() {
                   value={newContent}
                   onChange={(e) => setNewContent(e.target.value)}
                   placeholder="Write announcement details..."
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
+                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-blue"
                 />
               </div>
             </div>
 
             {actionError && (
-              <p className="mt-3 text-xs font-medium text-rose-600">
+              <p className="mt-3 text-sm font-medium text-red-800">
                 {actionError}
               </p>
             )}
 
-            <div className="mt-4 flex justify-end">
+            <div className="mt-4 flex justify-stretch sm:justify-end">
               <button
                 type="button"
-                onClick={handleAddAnnouncement}
-                className="rounded-lg bg-[#2c4b7c] px-4 py-2 text-xs font-semibold text-white"
+                onClick={AddAnnouncement}
+                className="w-full cursor-pointer rounded-lg bg-blue px-4 py-2 text-xs font-semibold text-white sm:w-auto"
               >
                 Publish Announcement
               </button>
             </div>
           </section>
 
-          {loading && (
-            <p className="py-8 text-sm text-slate-500">
-              Loading announcements...
-            </p>
-          )}
-
-          {!loading && error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+          {error && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
               {error}
             </div>
           )}
 
-          {!loading && !error && announcements.length === 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+          {!error && announcements.length === 0 && (
+            <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-blue">
               No announcements found for this category.
             </div>
           )}
 
-          {!loading && !error && announcements.length > 0 && (
+          {!error && announcements.length > 0 && (
             <div className="flex flex-col gap-4">
               {announcements.map((item) => {
                 const isEditing = editingId === item.id;
@@ -215,14 +202,14 @@ export default function AdminAnnouncements() {
                   <AnnouncementCard key={item.id} item={item}>
                     {isEditing ? (
                       <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
-                        <div className="max-w-xs">
-                          <label className="block text-xs font-semibold text-slate-600">
+                        <div className="w-full sm:max-w-xs">
+                          <label className="block text-sm font-semibold text-blue">
                             Type
                           </label>
                           <select
                             value={editType}
                             onChange={(e) => setEditType(e.target.value)}
-                            className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-800"
+                            className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-blue"
                           >
                             <option value="maintenance">Maintenance</option>
                             <option value="new arrivals">New Arrivals</option>
@@ -231,29 +218,29 @@ export default function AdminAnnouncements() {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-600">
+                          <label className="block text-sm font-semibold text-blue">
                             Content
                           </label>
                           <textarea
                             rows={3}
                             value={editContent}
                             onChange={(e) => setEditContent(e.target.value)}
-                            className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
+                            className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-blue"
                           />
                         </div>
 
-                        <div className="flex justify-end gap-2">
+                        <div className="flex flex-wrap justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => setEditingId(null)}
-                            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600"
+                            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600"
                           >
                             Cancel
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleUpdateAnnouncement(item.id)}
-                            className="rounded-lg bg-[#2c4b7c] px-3.5 py-1.5 text-xs font-semibold text-white"
+                            onClick={() => UpdateAnnouncement(item.id)}
+                            className="cursor-pointer rounded-lg bg-blue px-3.5 py-1.5 text-xs font-semibold text-white"
                           >
                             Save Changes
                           </button>
@@ -261,7 +248,7 @@ export default function AdminAnnouncements() {
                       </div>
                     ) : (
                       <>
-                        <p className="mt-3 text-sm leading-relaxed text-slate-700">
+                        <p className="mt-3 wrap-break-word text-sm leading-relaxed text-blue">
                           {item.content}
                         </p>
 
@@ -274,14 +261,14 @@ export default function AdminAnnouncements() {
                               setEditType(item.type);
                               setEditContent(item.content);
                             }}
-                            className="rounded-lg border border-[#2c4b7c]/25 bg-[#2c4b7c]/5 px-3 py-1.5 text-xs font-semibold text-[#2c4b7c]"
+                            className="cursor-pointer rounded-lg border border-[#2c4b7c]/25 bg-[#2c4b7c]/5 px-3 py-1.5 text-xs font-semibold text-blue"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDeleteAnnouncement(item.id)}
-                            className="rounded-lg border border-[#6e2348]/25 bg-[#6e2348]/5 px-3 py-1.5 text-xs font-semibold text-[#6e2348]"
+                            onClick={() => DeleteAnnouncement(item.id)}
+                            className="cursor-pointer rounded-lg border border-[#6e2348]/25 bg-[#6e2348]/5 px-3 py-1.5 text-xs font-semibold text-[#6e2348]"
                           >
                             Delete
                           </button>
