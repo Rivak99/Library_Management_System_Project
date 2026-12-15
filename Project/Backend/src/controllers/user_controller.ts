@@ -6,7 +6,6 @@ import type {
   createAccountDto,
   loginDto,
 } from "../zod_validations/validate_login_and_create_account.js";
-import UserModel from "../models/user_model.js";
 
 class UserController {
   public static createAccount = async (
@@ -80,7 +79,7 @@ class UserController {
         return;
       }
 
-      const user = await UserModel.getUserByUsername(username);
+      const user = await UserService.getUserByUsername(username);
 
       res.cookie("token", result, {
         httpOnly: true,
@@ -165,7 +164,7 @@ class UserController {
         email: email,
       });
     } catch (error) {
-      console.error("Error in updateProfile:", error);
+      console.error("Error in update profile:", error);
       res.status(500).json({
         message: "Couldn't update user profile",
       });
@@ -222,10 +221,10 @@ class UserController {
     res: Response,
   ): Promise<void> => {
     try {
-      const Id = req.params.id ?? (req as any).user?.id;
+      const Id = (req as any).user?.id;
       const id = Number(Id);
 
-      if (!Id || Number.isNaN(id) || id <= 0) {
+      if (!Id) {
         res.status(400).json({
           message: "Valid user id is required",
         });

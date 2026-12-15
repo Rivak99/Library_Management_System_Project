@@ -21,9 +21,16 @@ class UserService {
     if (!password_result) {
       return 401;
     }
+
     return JWTUtils.signToken({
       id: user.id,
     });
+  }
+
+  public static async getUserByUsername(
+    username: string,
+  ): Promise<UserType | undefined> {
+    return await UserModel.getUserByUsername(username);
   }
 
   public static async getUserById(id: number): Promise<UserType | 404 | 500> {
@@ -34,10 +41,11 @@ class UserService {
       }
       return user;
     } catch (error) {
-      console.error("Error in UserService.getUserById:", error);
+      console.error("Error : ", error);
       return 500;
     }
   }
+
   public static async getUserProfile(
     id: number,
   ): Promise<UserType | 404 | 500> {
@@ -48,10 +56,11 @@ class UserService {
       }
       return user;
     } catch (error) {
-      console.error("Error in UserService.getUserProfile:", error);
+      console.error("Error:", error);
       return 500;
     }
   }
+
   public static async createAccount(
     username: string,
     email: string,
@@ -99,10 +108,11 @@ class UserService {
       return 500;
     }
   }
+
   public static async getAllUsers(): Promise<UserType[] | 404 | 500> {
     try {
       const users = await UserModel.getAllusers();
-      if (!users || users.length == 0) {
+      if (!users) {
         return 404;
       }
       return users;
@@ -111,6 +121,7 @@ class UserService {
       return 500;
     }
   }
+
   public static async addUser(
     username: string,
     email: string,
