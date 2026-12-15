@@ -96,7 +96,7 @@ class AnnouncementController {
       const type = String(req.body?.type ?? "");
       const content = String(req.body?.content ?? "");
 
-      if (!Number.isInteger(id) || id <= 0) {
+      if (!id) {
         res.status(400).json({ message: "Invalid announcement id." });
         return;
       }

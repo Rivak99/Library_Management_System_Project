@@ -53,7 +53,7 @@ class AnnouncementService {
     content: string,
   ): Promise<boolean | 500> {
     try {
-      if (!Number.isInteger(id) || id <= 0) {
+      if (!id) {
         throw new Error("Invalid announcement id.");
       }
 
@@ -96,10 +96,7 @@ class AnnouncementService {
       if (error instanceof Error && error.message.includes("Invalid")) {
         throw error;
       }
-      console.error(
-        "Error in AnnouncementService.deleteAnnouncementById:",
-        error,
-      );
+      console.error("Error :", error);
       return 500;
     }
   }
