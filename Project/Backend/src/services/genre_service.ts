@@ -1,3 +1,4 @@
+import { types } from "util";
 import GenreModel from "../models/genre_model.js";
 import type { genreType } from "../types/book_types.js";
 
@@ -21,59 +22,35 @@ class GenreService {
     }
 
     try {
-      const existingGenres = await GenreModel.getGenres();
-      const normalized = type.trim().toLowerCase();
-      const isDuplicate = existingGenres.some(
-        (g) => String(g.type).trim().toLowerCase() === normalized,
-      );
-
-      if (isDuplicate) {
-        return 409;
-      }
-
-      const created = await GenreModel.addGenre(type.trim());
+      const created = await GenreModel.addGenre(type);
       return created ? 201 : 500;
-    } catch (error) {
-      console.error("Error :", error);
-      return 500;
+    } catch (error: any) {
+      if (error?.code === "ER_DUP_ENTRY") {
+        throw new Error("Genre already exists.");
+      }
+      throw error;
     }
   }
 
   public static async updateGenre(
     id: number,
     type: string,
-  ): Promise<boolean | 409 | 500> {
+  ): Promise<boolean | 500> {
+    if (!id) {
+      throw new Error("Invalid genre id.");
+    }
+
+    if (!type) {
+      throw new Error("Genre type is required.");
+    }
+
     try {
-      if (!id) {
-        throw new Error("Invalid genre id.");
-      }
-
-      if (!type) {
-        throw new Error("Genre type is required.");
-      }
-
-      const existingGenres = await GenreModel.getGenres();
-      const normalized = type.trim().toLowerCase();
-      const isDuplicate = existingGenres.some(
-        (g) =>
-          Number(g.id) !== Number(id) &&
-          String(g.type).trim().toLowerCase() === normalized,
-      );
-
-      if (isDuplicate) {
-        return 409;
-      }
-
       return await GenreModel.updateGenre(id, type);
-    } catch (error) {
-      if (
-        error instanceof Error &&
-        (error.message.includes("Invalid") ||
-          error.message.includes("required"))
-      ) {
-        throw error;
+    } catch (error: any) {
+      if (error?.code === "ER_DUP_ENTRY") {
+        throw new Error("Genre already exists.");
       }
-      console.error("Error :", error);
+      console.error("Error in updateGenre:", error);
       return 500;
     }
   }

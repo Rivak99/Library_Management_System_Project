@@ -57,11 +57,11 @@ class GenreController {
       }
 
       const updated = await GenreService.updateGenre(id, type);
-      if (updated === 500) {
+      if (updated == 500) {
         res.status(500).json({ message: "Server error" });
         return;
       }
-      if (updated === 409) {
+      if (updated == 409) {
         res.status(409).json({ message: "This type already exists" });
         return;
       }
@@ -79,7 +79,7 @@ class GenreController {
 
   public static async deleteGenre(req: Request, res: Response): Promise<void> {
     try {
-      const id = Number(req.body?.id ?? req.params?.id);
+      const id = Number(req.body?.id);
 
       if (!id) {
         res.status(400).json({ message: "Invalid genre id" });

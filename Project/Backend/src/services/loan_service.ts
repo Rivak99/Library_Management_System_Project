@@ -114,7 +114,7 @@ class LoanService {
   public static async cancelApproval(
     loanId: number,
   ): Promise<loansType | 400 | 404> {
-    if (!loanId || Number.isNaN(loanId) || loanId <= 0) {
+    if (!loanId) {
       return 400;
     }
 
@@ -132,23 +132,23 @@ class LoanService {
   }
 
   //return loan
-  public static returnLoan(loanId: number): Promise<loansType | 400 | 404> {
+  public static async returnLoan(loanId: number): Promise<loansType | 404> {
     if (!loanId || Number.isNaN(loanId) || loanId <= 0) {
-      return Promise.resolve(400);
+      throw new Error("Invalid loan id.");
     }
 
-    return LoanModel.returnLoan(loanId)
-      .then((updatedLoan) => {
-        if (!updatedLoan) {
-          return 404 as const;
-        }
+    try {
+      const updatedLoan = await LoanModel.returnLoan(loanId);
 
-        return updatedLoan;
-      })
-      .catch((error) => {
-        console.error("Error returning loan:", error);
-        throw new Error("Unable to return loan.");
-      });
+      if (!updatedLoan) {
+        return 404;
+      }
+
+      return updatedLoan;
+    } catch (error) {
+      console.error("Error returning loan:", error);
+      throw new Error("Unable to return loan.");
+    }
   }
 }
 
