@@ -132,7 +132,7 @@ class LoanService {
   }
 
   //return loan
-  public static async returnLoan(loanId: number): Promise<loansType | 404> {
+  public static async returnLoan(loanId: number): Promise<loansType | number> {
     if (!loanId || Number.isNaN(loanId) || loanId <= 0) {
       throw new Error("Invalid loan id.");
     }

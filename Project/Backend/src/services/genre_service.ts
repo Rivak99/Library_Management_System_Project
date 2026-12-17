@@ -35,7 +35,7 @@ class GenreService {
   public static async updateGenre(
     id: number,
     type: string,
-  ): Promise<boolean | 500> {
+  ): Promise<boolean | number> {
     if (!id) {
       throw new Error("Invalid genre id.");
     }

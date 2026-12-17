@@ -80,7 +80,7 @@ class LoanController {
         return;
       }
 
-      if (result === 409) {
+      if (result == 409) {
         res.status(409).json({
           message: "You already have a copie or a pending request of this book",
         });
@@ -197,36 +197,36 @@ class LoanController {
   }
   // return loan
 
-  public static returnLoan(req: Request, res: Response): Promise<void> {
+  public static async returnLoan(req: Request, res: Response): Promise<void> {
     const userId = Number((req as any).user?.id);
     if (!userId) {
       res.status(401).json({ message: "Unauthorized" });
-      return Promise.resolve();
+      return;
     }
 
     const loanId = Number(req.body?.loanId);
 
-    return LoanService.returnLoan(loanId)
-      .then((result) => {
-        if (result === 400) {
-          res.status(400).json({ message: "Invalid loan ID" });
-          return;
-        }
+    try {
+      const result = await LoanService.returnLoan(loanId);
 
-        if (result === 404) {
-          res.status(404).json({ message: "Loan not found or not returnable" });
-          return;
-        }
+      if (result === 404) {
+        res.status(404).json({ message: "Loan not found or not returnable" });
+        return;
+      }
 
-        res.status(200).json({
-          message: "Book returned successfully",
-          loan: result,
-        });
-      })
-      .catch((error) => {
-        console.error(error);
-        res.status(500).json({ message: "Server error" });
+      res.status(200).json({
+        message: "Book returned successfully",
+        loan: result,
       });
+    } catch (error: any) {
+      if (error?.message === "Invalid loan id.") {
+        res.status(400).json({ message: "Invalid loan ID" });
+        return;
+      }
+
+      console.error(error);
+      res.status(500).json({ message: "Server error" });
+    }
   }
 }
 export default LoanController;
