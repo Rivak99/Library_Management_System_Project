@@ -195,7 +195,7 @@ class LoanController {
       res.status(500).json({ message: "Server error" });
     }
   }
-  // return a loan
+  // return loan
 
   public static async returnLoan(req: Request, res: Response): Promise<void> {
     const userId = Number((req as any).user?.id);
