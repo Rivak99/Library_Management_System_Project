@@ -100,6 +100,17 @@ export default function UsersDashboard() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!requestError) return;
+    const timeoutId = setTimeout(() => {
+      setRequestError(null);
+    }, 10000);
+
+    return () => {
+      clearTimeout(timeoutId);
+    };
+  }, [requestError]);
+
   async function handleRequestBook(book: BookItem) {
     if (submittingBookId === book.id) return;
 

@@ -18,7 +18,7 @@ class GenreController {
 
   public static async addGenre(req: Request, res: Response): Promise<void> {
     try {
-      const type = req.body?.type;
+      const type = String(req.body?.type);
       if (!type) {
         res.status(400).json({ message: "Genre type is required" });
         return;
@@ -29,13 +29,18 @@ class GenreController {
         res.status(201).json({ message: "Genre created" });
         return;
       }
-      if (result === 409) {
-        res.status(409).json({ message: "This type already exists" });
+
+      res.status(500).json({ message: "Server error" });
+    } catch (error: any) {
+      if (error?.message === "Genre already exists.") {
+        res.status(409).json({ message: "Genre already exists" });
+        return;
+      }
+      if (error?.message === "Genre type is required.") {
+        res.status(400).json({ message: error.message });
         return;
       }
 
-      res.status(500).json({ message: "Server error" });
-    } catch (error) {
       console.error(error);
       res.status(500).json({ message: "Server error" });
     }
@@ -43,8 +48,8 @@ class GenreController {
 
   public static async updateGenre(req: Request, res: Response): Promise<void> {
     try {
-      const id = Number(req.body?.id ?? req.params?.id);
-      const type = String(req.body?.type ?? "").trim();
+      const id = Number(req.body?.id);
+      const type = String(req.body?.type);
 
       if (!id) {
         res.status(400).json({ message: "Invalid genre id" });
@@ -57,12 +62,8 @@ class GenreController {
       }
 
       const updated = await GenreService.updateGenre(id, type);
-      if (updated == 500) {
+      if (updated === 500) {
         res.status(500).json({ message: "Server error" });
-        return;
-      }
-      if (updated == 409) {
-        res.status(409).json({ message: "This type already exists" });
         return;
       }
       if (!updated) {
@@ -71,7 +72,19 @@ class GenreController {
       }
 
       res.status(200).json({ message: "Genre updated" });
-    } catch (error) {
+    } catch (error: any) {
+      if (error?.message === "Genre already exists.") {
+        res.status(409).json({ message: "Genre already exists" });
+        return;
+      }
+      if (
+        error?.message === "Invalid genre id." ||
+        error?.message === "Genre type is required."
+      ) {
+        res.status(400).json({ message: error.message });
+        return;
+      }
+
       console.error(error);
       res.status(500).json({ message: "Server error" });
     }
