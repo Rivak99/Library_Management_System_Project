@@ -29,7 +29,6 @@ export default function UsersDashboard() {
   const [errorMsg, setErrorMsg] = useState("");
 
   const [requestedBookIds, setRequestedBookIds] = useState<number[]>([]);
-  const [submittingBookId, setSubmittingBookId] = useState<number | null>(null);
   const [requestError, setRequestError] = useState<{
     bookId: number;
     message: string;
@@ -93,7 +92,7 @@ export default function UsersDashboard() {
     const intervalId = setInterval(() => {
       loadBooks();
       loadPendingRequests();
-    }, 3000);
+    }, 2000);
 
     return () => {
       clearInterval(intervalId);
@@ -102,9 +101,10 @@ export default function UsersDashboard() {
 
   useEffect(() => {
     if (!requestError) return;
+
     const timeoutId = setTimeout(() => {
       setRequestError(null);
-    }, 10000);
+    }, 8000);
 
     return () => {
       clearTimeout(timeoutId);
@@ -112,15 +112,22 @@ export default function UsersDashboard() {
   }, [requestError]);
 
   async function handleRequestBook(book: BookItem) {
-    if (submittingBookId === book.id) return;
+    const isRequested = requestedBookIds.includes(book.id);
+    const isOutOfStock = Number(book.available_copies) <= 0;
+
+    if (isOutOfStock && !isRequested) return;
 
     setRequestError(null);
-    const isRequested = requestedBookIds.includes(book.id);
+
+    setRequestedBookIds(
+      isRequested
+        ? requestedBookIds.filter((id) => id !== book.id)
+        : [...requestedBookIds, book.id],
+    );
+
     const endpoint = isRequested
       ? `${API_BASE}/api/auth/books/request/cancel`
       : `${API_BASE}/api/auth/books/request`;
-
-    setSubmittingBookId(book.id);
 
     try {
       const response = await fetch(endpoint, {
@@ -132,80 +139,62 @@ export default function UsersDashboard() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
+        let message = isRequested
+          ? "Failed to cancel book request."
+          : "Failed to send book request.";
+
         if (isRequested && response.status === 404) {
-          setRequestedBookIds((prev) => prev.filter((id) => id !== book.id));
-          await loadBooks();
-          await loadPendingRequests();
-          setRequestError({
-            bookId: book.id,
-            message:
-              "This request is no longer pending (it may have already been approved).",
-          });
-          return;
+          message =
+            "This request is no longer pending (it may have already been approved).";
+        } else if (data.message) {
+          message = data.message;
+        } else if (response.status === 409) {
+          message = "You can borrow only one copy of this book.";
         }
 
-        setRequestError({
-          bookId: book.id,
-          message:
-            response.status === 409
-              ? data.message || "u can borrow this book one time or one copy"
-              : data.message ||
-                (isRequested
-                  ? "Failed to cancel book request."
-                  : "Failed to send book request."),
-        });
+        setRequestError({ bookId: book.id, message });
+        loadBooks();
+        loadPendingRequests();
         return;
       }
 
-      if (data.book) {
-        setBooks((prev) =>
-          prev.map((item) =>
-            item.id === book.id
-              ? {
-                  ...item,
-                  available_copies: Number(data.book.available_copies),
-                  total_copies: data.book.total_copies,
-                }
-              : item,
-          ),
-        );
-      }
-
-      setRequestedBookIds((prev) =>
-        isRequested
-          ? prev.filter((id) => id !== book.id)
-          : [...new Set([...prev, book.id])],
-      );
+      loadBooks();
+      loadPendingRequests();
     } catch (err) {
       console.error("Error updating book request:", err);
       setRequestError({
         bookId: book.id,
         message: "Unable to complete request right now. Please try again.",
       });
-    } finally {
-      setSubmittingBookId(null);
+      loadBooks();
+      loadPendingRequests();
     }
   }
 
-  const searchLower = searchTerm.trim().toLowerCase();
-  const filteredBooks = books.filter((book) => {
-    const matchesSearch =
-      !searchLower ||
-      String(book.title ?? "")
-        .toLowerCase()
-        .includes(searchLower) ||
-      String(book.author ?? "")
-        .toLowerCase()
-        .includes(searchLower);
-    const matchesGenre = !selectedGenre || book.genre === selectedGenre;
-    return matchesSearch && matchesGenre;
-  });
+  const query = searchTerm.trim().toLowerCase();
+  const filteredBooks: BookItem[] = [];
 
-  const emptyMessage = errorMsg
-    ? errorMsg
-    : filteredBooks.length === 0
-      ? "No books match your current search or genre filter."
-      : "";
+  for (const book of books) {
+    const titleMatch = book.title?.toLowerCase().includes(query);
+    const authorMatch = book.author?.toLowerCase().includes(query);
+
+    if (query && !titleMatch && !authorMatch) {
+      continue;
+    }
+
+    if (selectedGenre && book.genre !== selectedGenre) {
+      continue;
+    }
+
+    filteredBooks.push(book);
+  }
+
+  let emptyMessage = "";
+  if (errorMsg) {
+    emptyMessage = errorMsg;
+  } else if (filteredBooks.length === 0) {
+    emptyMessage = "No books match your current search or genre filter.";
+  }
 
   const genreOptions = genres.map((g) => ({ value: g.type, label: g.type }));
 
@@ -228,79 +217,77 @@ export default function UsersDashboard() {
 
       {emptyMessage ? (
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center">
-          <p className="text-sm text-slate-500">{emptyMessage}</p>
+          <p className="text-base text-blue">{emptyMessage}</p>
         </div>
       ) : (
         <section aria-label="Books list" className="flex flex-col gap-4">
           {filteredBooks.map((book) => {
             const isRequested = requestedBookIds.includes(book.id);
-            const isSubmitting = submittingBookId === book.id;
             const isOutOfStock = Number(book.available_copies) <= 0;
             const itemError =
               requestError?.bookId === book.id ? requestError.message : "";
 
+            let buttonLabel = "Request Book";
+            if (isRequested) {
+              buttonLabel = "Cancel Request";
+            } else if (isOutOfStock) {
+              buttonLabel = "Out of Stock";
+            }
+
             return (
               <article
                 key={book.id}
-                className="flex flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition duration-150 hover:border-slate-300 hover:shadow-sm sm:flex-row sm:items-center sm:p-5"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition duration-150 hover:border-slate-300 hover:shadow-sm sm:gap-5 sm:p-5 md:flex-row md:items-center"
               >
-                <div className="flex items-start gap-5 sm:items-center">
+                <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center sm:gap-5">
                   <BookCover cover={book.cover} alt={book.title} />
 
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                      <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue">
                         {book.genre}
                       </span>
                       <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${
                           isOutOfStock
-                            ? "bg-rose-50 text-rose-700"
+                            ? "bg-rose-50 text-rose-800"
                             : "bg-emerald-50 text-emerald-700"
                         }`}
                       >
-                        Available quantity :{" "}
+                        Available :{" "}
                         {!isOutOfStock ? book.available_copies : "Out of stock"}
                       </span>
                     </div>
 
                     <h2
                       title={book.title}
-                      className="truncate text-lg font-bold text-slate-900"
+                      className="truncate text-lg font-bold text-blue sm:text-xl"
                     >
                       {book.title}
                     </h2>
-                    <p className="mt-0.5 text-sm text-slate-600">
-                      by {book.author}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-base text-blue">by {book.author}</p>
+                    <p className="mt-1 text-sm text-slate-500">
                       ISBN: {book.isbn}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex w-full shrink-0 flex-col items-end sm:w-auto">
+                <div className="flex w-full shrink-0 flex-col items-stretch md:w-auto md:items-end">
                   <button
                     type="button"
-                    disabled={isOutOfStock}
+                    disabled={isOutOfStock && !isRequested}
                     onClick={() => handleRequestBook(book)}
-                    className={`w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto ${
+                    className={`w-auto cursor-pointer rounded-xl px-6 py-3 text-base font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 ${
                       isRequested
-                        ? "bg-red-600 hover:bg-red-700"
-                        : "bg-blue-600 hover:bg-blue-700"
+                        ? "bg-red-700 hover:bg-red-800"
+                        : "bg-blue hover:bg-blue-800"
                     }`}
                   >
-                    {isSubmitting
-                      ? "Sending..."
-                      : isRequested
-                        ? "Cancel Request"
-                        : isOutOfStock
-                          ? "Out of Stock"
-                          : "Request Book"}
+                    {buttonLabel}
                   </button>
 
                   {itemError && (
-                    <p className="mt-1.5 text-xs font-medium text-red-600">
+                    <p className="mt-2 text-sm font-medium text-red-700 md:max-w-xs md:text-right">
                       {itemError}
                     </p>
                   )}

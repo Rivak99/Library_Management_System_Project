@@ -13,7 +13,7 @@ export default function BookCover({
 }: BookCoverProps) {
   let coverSrc: string | undefined;
 
-  if (cover && cover.trim()) {
+  if (cover) {
     const cleanPath = cover.trim().replace(/\\/g, "/").replace(/^\/+/, "");
     coverSrc = cleanPath.startsWith("uploads/")
       ? `${API_BASE}/${cleanPath}`
@@ -21,7 +21,7 @@ export default function BookCover({
   }
 
   return (
-    <div className="h-36 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:h-40 sm:w-28">
+    <div className="h-36 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:h-48 sm:w-36">
       {coverSrc ? (
         <img
           src={coverSrc}
@@ -29,7 +29,7 @@ export default function BookCover({
           className="block h-full w-full object-cover"
         />
       ) : (
-        <div className="flex h-full w-full items-center justify-center bg-slate-100 px-2 text-center text-xs font-semibold text-slate-400">
+        <div className="flex h-full w-full items-center justify-center bg-slate-100 px-2 text-center text-sm font-semibold text-slate-400 sm:text-base">
           No Cover
         </div>
       )}
