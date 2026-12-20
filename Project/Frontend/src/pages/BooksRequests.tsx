@@ -294,7 +294,7 @@ export default function BooksRequests() {
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       {reqItem.genre && (
-                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                        <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue">
                           {reqItem.genre}
                         </span>
                       )}
@@ -303,11 +303,11 @@ export default function BooksRequests() {
 
                     <h2
                       title={titleText}
-                      className="truncate text-lg font-bold text-slate-900"
+                      className="truncate text-lg font-bold text-blue sm:text-xl"
                     >
                       {titleText}
                     </h2>
-                    <p className="mt-0.5 text-sm text-slate-600">
+                    <p className="mt-1 text-base text-blue">
                       {reqItem.author
                         ? `by ${reqItem.author}`
                         : `Book ID: ${reqItem.book_id}`}
@@ -317,19 +317,19 @@ export default function BooksRequests() {
                           ? ` • User ID: ${reqItem.user_id}`
                           : ""}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                       <span className="text-slate-500">
                         Request date:{" "}
-                        <strong className="font-semibold text-slate-700">
+                        <strong className="font-semibold text-blue">
                           {formatDate(
                             reqItem.request_date ?? reqItem.borrow_date,
                           )}
                         </strong>
                       </span>
                       {dueDateLabel && (
-                        <span className="font-semibold text-amber-700">
+                        <span className="font-semibold text-red-700">
                           Due date:{" "}
-                          <span className="rounded-md bg-amber-50 px-2 py-0.5 font-bold text-amber-800">
+                          <span className="rounded-md bg-amber-50 px-2.5 py-0.5 font-bold text-red-800">
                             {dueDateLabel}
                           </span>
                         </span>
@@ -349,7 +349,7 @@ export default function BooksRequests() {
                           className={`w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto ${
                             isApproved
                               ? "bg-rose-600 hover:bg-rose-700"
-                              : "bg-blue-600 hover:bg-blue-700"
+                              : "bg-blue hover:bg-blue"
                           }`}
                         >
                           {isSubmitting
@@ -373,7 +373,7 @@ export default function BooksRequests() {
                     </div>
 
                     {itemError && (
-                      <p className="mt-1.5 text-xs font-medium text-rose-600">
+                      <p className="mt-1.5 text-xs font-medium text-rose-800">
                         {itemError}
                       </p>
                     )}

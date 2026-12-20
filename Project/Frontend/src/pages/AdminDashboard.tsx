@@ -159,11 +159,7 @@ export default function AdminDashboard() {
     setFormError("");
     setBookNotice("");
 
-    const trimmedTitle = title.trim();
-    const trimmedAuthor = author.trim();
-    const trimmedGenre = genre.trim();
-
-    if (!trimmedGenre) {
+    if (!genre) {
       setFormError("Genre is required.");
       return;
     }
@@ -171,8 +167,8 @@ export default function AdminDashboard() {
     const isDuplicate = books.some((item) => {
       if (editingBook && item.id === editingBook.id) return false;
       return (
-        item.title.trim().toLowerCase() === trimmedTitle.toLowerCase() &&
-        item.author.trim().toLowerCase() === trimmedAuthor.toLowerCase()
+        item.title.toLowerCase() === title.toLowerCase() &&
+        item.author.toLowerCase() === author.toLowerCase()
       );
     });
 
@@ -199,10 +195,10 @@ export default function AdminDashboard() {
     if (editingBook) {
       formData.append("id", String(editingBook.id));
     }
-    formData.append("title", trimmedTitle);
-    formData.append("author", trimmedAuthor);
-    formData.append("isbn", isbn.trim());
-    formData.append("genre", trimmedGenre);
+    formData.append("title", title);
+    formData.append("author", author);
+    formData.append("isbn", isbn);
+    formData.append("genre", genre);
     formData.append("cover", cover);
     formData.append("total_copies", String(parsedTotal));
     formData.append("available_copies", String(parsedAvailable));
@@ -401,13 +397,13 @@ export default function AdminDashboard() {
 
   const headerActions = (
     <>
-      <div className="rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2 text-sm font-semibold text-blue-800">
+      <div className="rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2 text-sm font-semibold text-blue">
         Total Books : {books.length}
       </div>
       <button
         type="button"
         onClick={openAddBookModal}
-        className="cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+        className="cursor-pointer rounded-xl bg-blue px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue"
       >
         + Add Book
       </button>
@@ -417,14 +413,14 @@ export default function AdminDashboard() {
   return (
     <PageShell
       badge="Admin Panel"
-      title="Library Management"
+      title="Library Dashboard"
       description="Manage books, search by title or author, filter by type, and maintain book types."
     >
-      <div className="flex flex-wrap  gap-3 justify-end mb-3">
+      <div className="mb-3 flex flex-wrap justify-end gap-3">
         {headerActions}
       </div>
       {bookNotice && (
-        <div className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+        <div className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue">
           {bookNotice}
         </div>
       )}
@@ -433,9 +429,9 @@ export default function AdminDashboard() {
         className="mb-7 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-slate-900">Book Genres</h2>
+          <h2 className="text-base font-bold text-blue">Book Genres</h2>
           {genreFeedback && (
-            <span className="text-xs font-medium text-blue-700">
+            <span className="text-xs font-medium text-blue">
               {genreFeedback}
             </span>
           )}
@@ -452,12 +448,12 @@ export default function AdminDashboard() {
               setNewGenreType(e.target.value);
               if (genreFeedback) setGenreFeedback("");
             }}
-            placeholder="New type name (e.g. Fiction, History)..."
-            className="h-10 flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
+            placeholder="New genre name"
+            className="h-10 flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-blue focus:border-blue-800 focus:bg-white focus:outline-none"
           />
           <button
             type="submit"
-            className="h-10 cursor-pointer rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-800"
+            className="h-10 cursor-pointer rounded-xl bg-blue px-4 text-sm font-semibold text-white transition hover:bg-blue"
           >
             Add Type
           </button>
@@ -473,9 +469,9 @@ export default function AdminDashboard() {
               setGenreFeedback("");
             }}
             aria-label="Select a genre to edit or delete"
-            className="h-10 min-w-[220px] cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none"
+            className="h-10 min-w-55 cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-blue focus:border-blue focus:bg-white focus:outline-none"
           >
-            <option value="">Select a genre...</option>
+            <option value="">Select a genre</option>
             {genres.map((item) => (
               <option key={item.id} value={String(item.id)}>
                 {item.type}
@@ -493,14 +489,14 @@ export default function AdminDashboard() {
                     setEditingGenreType(selectedManagedGenre.type);
                     setGenreFeedback("");
                   }}
-                  className="h-10 cursor-pointer rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-blue-700 transition hover:bg-slate-50"
+                  className="h-10 cursor-pointer rounded-xl border border-slate-300 bg-blue px-4 text-sm font-semibold text-white transition hover:bg-blue-900"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDeleteGenre(selectedManagedGenre.id)}
-                  className="h-10 cursor-pointer rounded-xl border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                  className="h-10 cursor-pointer rounded-xl border border-red-700 bg-red-800 px-4 text-sm font-semibold text-red-100 transition hover:bg-red-100 hover:text-red-800"
                 >
                   Delete
                 </button>
@@ -514,12 +510,12 @@ export default function AdminDashboard() {
                   type="text"
                   value={editingGenreType}
                   onChange={(e) => setEditingGenreType(e.target.value)}
-                  className="h-10 w-44 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                  className="h-10 w-44 rounded-xl border border-slate-300 bg-white px-3 text-sm text-blue focus:border-blue focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => handleSaveGenreEdit(selectedManagedGenre.id)}
-                  className="h-10 cursor-pointer rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
+                  className="h-10 cursor-pointer rounded-xl bg-blue px-4 text-sm font-semibold text-white transition hover:bg-blue"
                 >
                   Save
                 </button>
@@ -529,7 +525,7 @@ export default function AdminDashboard() {
                     setEditingGenreId(null);
                     setEditingGenreType("");
                   }}
-                  className="h-10 cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                  className="h-10 cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-blue transition hover:bg-slate-50"
                 >
                   Cancel
                 </button>
@@ -583,28 +579,28 @@ export default function AdminDashboard() {
 
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                      <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue">
                         {displayGenre}
                       </span>
                       {availableCount > 0 ? (
-                        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                          Available copies : {availableCount}
+                        <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+                          Quantity : {availableCount}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                        <span className="inline-flex items-center rounded-full bg-red-50 px-3 py-1 text-sm font-semibold text-red-700">
                           Out of stock
                         </span>
                       )}
                     </div>
 
-                    <h2 className="truncate text-lg font-bold text-slate-900">
+                    <h2 className="truncate text-lg font-bold text-blue sm:text-xl">
                       {book.title}
                     </h2>
-                    <p className="mt-0.5 text-sm text-slate-600">
+                    <p className="mt-1 text-base text-slate-600">
                       by {book.author}
                     </p>
                     {book.isbn && (
-                      <p className="mt-1 text-xs text-slate-400">
+                      <p className="mt-1 text-sm text-slate-500">
                         ISBN: {book.isbn}
                       </p>
                     )}
@@ -615,14 +611,14 @@ export default function AdminDashboard() {
                   <button
                     type="button"
                     onClick={() => openEditBookModal(book)}
-                    className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                    className="cursor-pointer rounded-xl border border-slate-300 bg-blue px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-900"
                   >
                     Edit
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeleteBook(book)}
-                    className="cursor-pointer rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                    className="cursor-pointer rounded-xl border border-red-800 bg-red-800 px-4 py-2 text-sm font-semibold text-red-100 transition hover:bg-red-100 hover:text-red-800"
                   >
                     Delete
                   </button>
@@ -636,7 +632,7 @@ export default function AdminDashboard() {
       {bookModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-blue">
               {editingBook ? "Edit Book" : "Add Book"}
             </h2>
 
@@ -645,13 +641,13 @@ export default function AdminDashboard() {
               className="mt-4 flex flex-col gap-3"
             >
               {formError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-800">
                   {formError}
                 </div>
               )}
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-blue">
                   Title
                 </label>
                 <input
@@ -668,7 +664,7 @@ export default function AdminDashboard() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-blue">
                   Author
                 </label>
                 <input
@@ -685,7 +681,7 @@ export default function AdminDashboard() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-blue">
                   ISBN
                 </label>
                 <input
@@ -701,8 +697,8 @@ export default function AdminDashboard() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Genre <span className="text-red-600">*</span>
+                <label className="mb-1 block text-xs font-semibold text-blue">
+                  Genre <span className="text-red-800">*</span>
                 </label>
                 <select
                   value={genre}
@@ -726,7 +722,7 @@ export default function AdminDashboard() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block text-xs font-semibold text-blue">
                     Total Copies
                   </label>
                   <input
@@ -740,7 +736,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block text-xs font-semibold text-blue">
                     Reading Days
                   </label>
                   <input
@@ -758,7 +754,7 @@ export default function AdminDashboard() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-blue">
                   Cover Image
                 </label>
                 <input
@@ -768,7 +764,7 @@ export default function AdminDashboard() {
                     setFormError("");
                     setCoverFile(e.target.files?.[0] ?? null);
                   }}
-                  className="block w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+                  className="block w-full text-xs text-blue file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
                 />
               </div>
 
@@ -776,15 +772,15 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={closeBookModal}
-                  className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600"
+                  className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-blue"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                  className="cursor-pointer rounded-xl bg-blue px-4 py-2 text-sm font-semibold text-white hover:bg-blue"
                 >
-                  {editingBook ? "Save Changes" : "Create Book"}
+                  {editingBook ? "Save changes" : "Create book"}
                 </button>
               </div>
             </form>

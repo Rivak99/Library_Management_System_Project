@@ -254,7 +254,7 @@ export default function UsersDashboard() {
                             : "bg-emerald-50 text-emerald-700"
                         }`}
                       >
-                        Available :{" "}
+                        Quantity :{" "}
                         {!isOutOfStock ? book.available_copies : "Out of stock"}
                       </span>
                     </div>

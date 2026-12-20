@@ -138,7 +138,7 @@ export default function Borrowed_books() {
 
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                    <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
                       {book.genre}
                     </span>
                     <LoanStatusBadge status={book.status} />
@@ -146,23 +146,23 @@ export default function Borrowed_books() {
 
                   <h2
                     title={book.title}
-                    className="truncate text-lg font-bold text-slate-900"
+                    className="truncate text-lg font-bold text-blue sm:text-xl"
                   >
                     {book.title}
                   </h2>
-                  <p className="mt-0.5 text-sm text-slate-600">
+                  <p className="mt-1 text-base text-slate-600">
                     by {book.author}
                   </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                     <span className="text-slate-500">
                       Borrowed date:{" "}
-                      <strong className="font-semibold text-slate-700">
+                      <strong className="font-semibold text-blue">
                         {formatDate(book.borrow_date)}
                       </strong>
                     </span>
-                    <span className="font-semibold text-amber-700">
+                    <span className="font-semibold text-red-700">
                       Due date:{" "}
-                      <span className="rounded-md bg-amber-50 px-2 py-0.5 font-bold text-amber-800">
+                      <span className="rounded-md bg-amber-50 px-2.5 py-0.5 font-bold text-red-800">
                         {getDueDateLabel(book)}
                       </span>
                     </span>
