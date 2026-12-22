@@ -63,7 +63,7 @@ class UserController {
       const user = await UserModel.getUserByUsername(username);
       res.cookie("token", result, {
         httpOnly: true,
-        sameSite: "lax",
+        sameSite: "strict",
         maxAge: 24 * 60 * 60 * 1000,
         secure: process.env.NODE_ENV === "production",
       });

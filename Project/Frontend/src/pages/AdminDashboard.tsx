@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
 import PageShell from "../components/PageShell";
 import BookCover from "../components/BookCover";
 import SearchFilterBar from "../components/SearchFilterBar";
+import type { AppDispatch } from "../store/store";
+import { bookAdded } from "../store/booksSlice";
 
 const API_BASE = "http://localhost:4000";
 const BOOKS_API = `${API_BASE}/api/auth/books`;
@@ -25,6 +28,8 @@ export interface GenreItem {
 }
 
 export default function AdminDashboard() {
+  const dispatch = useDispatch<AppDispatch>();
+
   const [books, setBooks] = useState<AdminBookItem[]>([]);
   const [genres, setGenres] = useState<GenreItem[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -227,6 +232,21 @@ export default function AdminDashboard() {
             (editingBook ? "Failed to update book." : "Failed to add book."),
         );
         return;
+      }
+
+      if (!editingBook) {
+        const createdBook: AdminBookItem = data.book ?? {
+          id: Number(data.id ?? data.insertId ?? Date.now()),
+          title,
+          author,
+          isbn,
+          genre,
+          cover: data.cover ?? (cover || null),
+          total_copies: parsedTotal,
+          available_copies: parsedAvailable,
+          reading_days: parsedReadingDays,
+        };
+        dispatch(bookAdded(createdBook));
       }
 
       setBookNotice(
