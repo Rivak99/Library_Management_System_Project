@@ -6,7 +6,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch("http://localhost:4000/api/auth/profile", { credentials: "include" })
+    fetch("VITE_API_URL/api/auth/profile", { credentials: "include" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         setRole(data?.role !== undefined ? Number(data.role) : null);

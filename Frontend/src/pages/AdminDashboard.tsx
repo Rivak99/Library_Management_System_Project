@@ -5,9 +5,9 @@ import BookCover from "../components/BookCover";
 import SearchFilterBar from "../components/SearchFilterBar";
 import type { AppDispatch } from "../store/store";
 import { bookAdded } from "../store/booksSlice";
+import { VITE_URL } from "../config";
 
-const API_BASE = "http://localhost:4000";
-const BOOKS_API = `${API_BASE}/api/auth/books`;
+const BOOKS_API = `${VITE_URL}/api/auth/books`;
 const UNCATEGORIZED_LABEL = "not categorized";
 
 export interface AdminBookItem {

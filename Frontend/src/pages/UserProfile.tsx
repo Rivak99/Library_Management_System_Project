@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Nav from "../components/Nav";
-
+import { VITE_URL } from "../config";
 export default function MyProfile() {
   const [id, setId] = useState<number | null>(null);
   const [username, setUsername] = useState("");
@@ -13,7 +13,7 @@ export default function MyProfile() {
 
   async function fetchProfile() {
     try {
-      const res = await fetch("http://localhost:4000/api/auth/profile", {
+      const res = await fetch(`${VITE_URL}/api/auth/profile`, {
         method: "GET",
         credentials: "include",
       });
@@ -59,7 +59,7 @@ export default function MyProfile() {
     }
 
     try {
-      const res = await fetch("http://localhost:4000/api/auth/updateprofile", {
+      const res = await fetch(`{VITE_URL}/api/auth/updateprofile`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

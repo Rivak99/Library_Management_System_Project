@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:4000";
+import { VITE_URL } from "../config";
 
 interface BookCoverProps {
   cover?: string | null;
@@ -16,8 +16,8 @@ export default function BookCover({
   if (cover) {
     const cleanPath = cover.trim().replace(/\\/g, "/").replace(/^\/+/, "");
     coverSrc = cleanPath.startsWith("uploads/")
-      ? `${API_BASE}/${cleanPath}`
-      : `${API_BASE}/uploads/${folder}/${cleanPath}`;
+      ? `${VITE_URL}/${cleanPath}`
+      : `${VITE_URL}/uploads/${folder}/${cleanPath}`;
   }
 
   return (

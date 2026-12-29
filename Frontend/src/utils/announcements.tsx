@@ -1,3 +1,4 @@
+import { VITE_URL } from "../config";
 export interface AnnouncementItem {
   id: number;
   type: string;
@@ -12,7 +13,7 @@ export const ANNOUNCEMENT_TYPES = [
   "events",
 ];
 
-const ANNOUNCEMENTS_URL = "http://localhost:4000/api/auth/announcements";
+const ANNOUNCEMENTS_URL = `${VITE_URL}/api/auth/announcements`;
 
 export function formatAnnouncementDate(dateValue: string): string {
   const date = new Date(dateValue);

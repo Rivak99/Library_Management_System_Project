@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Credentials from "../components/Credentials";
 import AuthInput from "../components/AuthInput";
-
+import { VITE_URL } from "../config";
 export default function Signup() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -60,7 +60,7 @@ export default function Signup() {
     if (hasError) return;
 
     try {
-      const response = await fetch("http://localhost:4000/api/auth/signup", {
+      const response = await fetch(`${VITE_URL}/api/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, email, password }),

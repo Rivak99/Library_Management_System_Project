@@ -1,9 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Context";
 import { useContext, useEffect, useState } from "react";
-
+import { VITE_URL } from "../config";
 const SIDEBAR_COLLAPSED_KEY = "collapsed";
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
 export default function Nav() {
   const { role, setRole } = useContext(AuthContext);
@@ -27,7 +26,7 @@ export default function Nav() {
 
   const handleLogout = async () => {
     try {
-      await fetch(`${API_URL}/api/auth/logout`, {
+      await fetch(`${VITE_URL}/api/auth/logout`, {
         method: "POST",
         credentials: "include",
       });

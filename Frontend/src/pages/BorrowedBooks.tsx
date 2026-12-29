@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import PageShell from "../components/PageShell";
 import BookCover from "../components/BookCover";
 import LoanStatusBadge from "../components/LoanStatusBadge";
-
-const API_BASE = "http://localhost:4000";
+import { VITE_URL } from "../config";
 
 export interface BorrowedBookItem {
   loan_id: number;
@@ -54,7 +53,7 @@ export default function Borrowed_books() {
     setErrorMsg("");
 
     try {
-      const response = await fetch(`${API_BASE}/api/auth/books/BorrowedBooks`, {
+      const response = await fetch(`${VITE_URL}/api/auth/books/BorrowedBooks`, {
         credentials: "include",
       });
       const data = await response.json().catch(() => ({}));

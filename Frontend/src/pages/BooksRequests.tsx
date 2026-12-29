@@ -3,8 +3,7 @@ import PageShell from "../components/PageShell";
 import BookCover from "../components/BookCover";
 import SearchFilterBar from "../components/SearchFilterBar";
 import LoanStatusBadge from "../components/LoanStatusBadge";
-
-const API_BASE = "http://localhost:4000";
+import { VITE_URL } from "../config";
 
 export interface BookRequestItem {
   id?: number;
@@ -80,7 +79,7 @@ export default function BooksRequests() {
   async function loadBookRequests() {
     setErrorMsg("");
     try {
-      const response = await fetch(`${API_BASE}/api/auth/books/BooksRequests`, {
+      const response = await fetch(`${VITE_URL}/api/auth/books/BooksRequests`, {
         credentials: "include",
       });
       const data = await response.json().catch(() => ({}));
@@ -124,8 +123,8 @@ export default function BooksRequests() {
 
     const isApproved = String(reqItem.status).toLowerCase() === "approved";
     const endpoint = isApproved
-      ? `${API_BASE}/api/auth/books/approve/cancel`
-      : `${API_BASE}/api/auth/books/approve`;
+      ? `${VITE_URL}/api/auth/books/approve/cancel`
+      : `${VITE_URL}/api/auth/books/approve`;
 
     setRowError(null);
     setSubmittingId(loanId);
@@ -171,7 +170,7 @@ export default function BooksRequests() {
     setReturningId(loanId);
 
     try {
-      const res = await fetch(`${API_BASE}/api/auth/books/returnLoan`, {
+      const res = await fetch(`${VITE_URL}/api/auth/books/returnLoan`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

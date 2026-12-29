@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import PageShell from "../components/PageShell";
 import BookCover from "../components/BookCover";
 import SearchFilterBar from "../components/SearchFilterBar";
-
-const API_BASE = "http://localhost:4000";
+import { VITE_URL } from "../config";
 
 export interface BookItem {
   id: number;
@@ -36,7 +35,7 @@ export default function UsersDashboard() {
 
   async function loadGenres() {
     try {
-      const response = await fetch(`${API_BASE}/api/auth/books/Genres`, {
+      const response = await fetch(`${VITE_URL}/api/auth/books/Genres`, {
         credentials: "include",
       });
       const data = await response.json().catch(() => []);
@@ -51,7 +50,7 @@ export default function UsersDashboard() {
   async function loadBooks() {
     setErrorMsg("");
     try {
-      const response = await fetch(`${API_BASE}/api/auth/books/Books`, {
+      const response = await fetch(`${VITE_URL}/api/auth/books/Books`, {
         credentials: "include",
       });
       const data = await response.json().catch(() => ({}));
@@ -72,7 +71,7 @@ export default function UsersDashboard() {
   async function loadPendingRequests() {
     try {
       const response = await fetch(
-        `${API_BASE}/api/auth/books/request/pending`,
+        `${VITE_URL}/api/auth/books/request/pending`,
         { credentials: "include" },
       );
       const data = await response.json().catch(() => ({}));
@@ -126,8 +125,8 @@ export default function UsersDashboard() {
     );
 
     const endpoint = isRequested
-      ? `${API_BASE}/api/auth/books/request/cancel`
-      : `${API_BASE}/api/auth/books/request`;
+      ? `${VITE_URL}/api/auth/books/request/cancel`
+      : `${VITE_URL}/api/auth/books/request`;
 
     try {
       const response = await fetch(endpoint, {

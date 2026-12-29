@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import Nav from "../components/Nav";
-
-const API_URL = "http://localhost:4000/api/auth";
+import { VITE_URL } from "../config";
 
 interface User {
   id: number;
@@ -50,7 +49,7 @@ export default function ManageUsers() {
     setPageError("");
 
     try {
-      const response = await fetch(`${API_URL}/users`, {
+      const response = await fetch(`${VITE_URL}/users`, {
         credentials: "include",
       });
       const data = await response.json().catch(() => null);
@@ -149,8 +148,8 @@ export default function ManageUsers() {
 
     const isEdit = formMode === "edit";
     const endpoint = isEdit
-      ? `${API_URL}/users/updateUser`
-      : `${API_URL}/users/AddUser`;
+      ? `${VITE_URL}/users/updateUser`
+      : `${VITE_URL}/users/AddUser`;
 
     try {
       const response = await fetch(endpoint, {
@@ -195,7 +194,7 @@ export default function ManageUsers() {
     setDeleteError("");
 
     try {
-      const response = await fetch(`${API_URL}/users/deleteUser`, {
+      const response = await fetch(`${VITE_URL}/users/deleteUser`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

@@ -6,8 +6,8 @@ import {
   getAnnouncements,
   type AnnouncementItem,
 } from "../utils/announcements";
-
-const ANNOUNCEMENTS_URL = "http://localhost:4000/api/auth/announcements";
+import { VITE_URL } from "../config";
+const ANNOUNCEMENTS_URL = `${VITE_URL}/api/auth/announcements`;
 
 export default function AdminAnnouncements() {
   const [selectedType, setSelectedType] = useState("all");
