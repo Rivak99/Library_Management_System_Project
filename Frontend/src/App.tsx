@@ -1,4 +1,3 @@
-import "./App.css";
 import { AuthProvider } from "./Context";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
